@@ -379,3 +379,10 @@ h3.service-name { font-weight: 600; font-size: var(--font-size-base); }
 .pass-card-line-1 { font-family: 'Space Mono', monospace; font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent2); }
 .pass-card-line-2 { font-family: 'Bebas Neue', sans-serif; font-size: 2.2rem; letter-spacing: .04em; color: var(--text); line-height: 1; }
 .pass-card-caption { font-size: .78rem; color: var(--text-muted); }
+
+/* ---------- 15. Related Work cards: keep the "Video" badge on the image ----------
+   The image box had no positioning, so the badge anchored to the page
+   (bottom-left of the screen) and jumped into the card only on hover,
+   when the card's transform made it the anchor. */
+.pd-related-card { position: relative; }
+.pd-related-img-wrap { position: relative; }
