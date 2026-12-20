@@ -11,7 +11,7 @@ export default function CaseStudies({ data }: { data: CaseStudiesData }) {
       <div className="section-content cases-wrap">
         {data.label && <div className="section-label">{data.label}</div>}
         <h2 className="section-title" id="cases-title">{data.title || "Case studies"}</h2>
-        <div className="cs-grid">
+        <div className={`cs-grid cs-count-${Math.min(cards.length, 5)}`}>
           {cards.map((c) => (
             <Link className="cs-card" href={`/work/${c.slug}`} key={c.slug}>
               <div className="cs-img">

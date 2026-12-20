@@ -237,6 +237,12 @@ h3.service-name { font-weight: 600; font-size: var(--font-size-base); }
   text-transform: uppercase;
   color: var(--text);
 }
+/* Even layouts for other counts: 2 or 4 cards in two columns, 1 card not stretched */
+@media (min-width: 769px) {
+  .cs-grid.cs-count-2,
+  .cs-grid.cs-count-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cs-grid.cs-count-1 { grid-template-columns: minmax(0, 1fr); max-width: 420px; }
+}
 .cs-note { margin: 1.5rem 0 0; text-align: center; font-size: .85rem; color: var(--text-muted); }
 
 /* ---------- 7. Selected work on phones ----------
