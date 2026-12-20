@@ -7,7 +7,7 @@
 export const siteConfig = {
   name: "Omar Khalil",
   fullName: "Omar Salah Attia Khalil",
-  jobTitle: "Product & Motion Designer",
+  jobTitle: "Senior Product Designer",
   location: "Cairo, Egypt",
   email: "oumar.salah@icloud.com",
 
