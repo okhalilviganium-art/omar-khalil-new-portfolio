@@ -29,8 +29,24 @@ export function MetaValue({ value }: { value: string }) {
  * - lines starting "- " become a bulleted list
  * - other lines become paragraphs
  * - a line that is an HTML comment stays a hidden comment
+ * With boldLead, each item or paragraph starts with its first sentence in bold
+ * (used for "Decisions and trade-offs").
  */
-export function CaseStudyBody({ body }: { body: string }) {
+/** First sentence in bold, the rest as normal text. */
+function LeadSentence({ text }: { text: string }) {
+  const m = text.match(/^(.+?[.!?])(\s+)([\s\S]*)$/);
+  if (!m) return <strong>{text}</strong>;
+  return (
+    <>
+      <strong>{m[1]}</strong>
+      {m[2]}
+      {m[3]}
+    </>
+  );
+}
+
+export function CaseStudyBody({ body, boldLead = false }: { body: string; boldLead?: boolean }) {
+  const Item = ({ text }: { text: string }) => (boldLead ? <LeadSentence text={text} /> : <>{text}</>);
   const lines = body.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   type Block =
     | { kind: "p"; text: string }
@@ -55,10 +71,10 @@ export function CaseStudyBody({ body }: { body: string }) {
     <>
       {blocks.map((b, i) => (
         <Fragment key={i}>
-          {b.kind === "p" && <p>{b.text}</p>}
+          {b.kind === "p" && <p><Item text={b.text} /></p>}
           {b.kind === "c" && <HiddenComment value={b.text} />}
-          {b.kind === "ol" && <ol>{b.items.map((t, j) => <li key={j}>{t}</li>)}</ol>}
-          {b.kind === "ul" && <ul>{b.items.map((t, j) => <li key={j}>{t}</li>)}</ul>}
+          {b.kind === "ol" && <ol>{b.items.map((t, j) => <li key={j}><Item text={t} /></li>)}</ol>}
+          {b.kind === "ul" && <ul>{b.items.map((t, j) => <li key={j}><Item text={t} /></li>)}</ul>}
         </Fragment>
       ))}
     </>

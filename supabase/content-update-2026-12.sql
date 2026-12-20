@@ -92,10 +92,50 @@ join (values
 ) as v(rn, name, body) on v.rn = o.rn
 where s.id = o.id;
 
--- 2d. The three case studies (edit later in Dashboard > Portfolio > project > Case Study tab)
+-- 2d. New projects (created only if they do not exist yet; upload their images in the dashboard)
+insert into projects (title, slug, year, live, status, featured, overlay_name, sort_order)
+select 'Gura', 'gura', '2026', 'https://gura-global.ai', 'draft', false, 'Gura',
+       coalesce((select min(sort_order) from projects), 0) - 1
+where not exists (select 1 from projects where slug = 'gura');
+
+insert into portfolio_categories (name, slug) values
+  ('Product Design', 'product-design'),
+  ('UI/UX', 'ui-ux')
+on conflict (slug) do nothing;
+insert into project_categories (project_id, category_id)
+select p.id, c.id from projects p join portfolio_categories c on c.slug in ('product-design', 'ui-ux')
+where p.slug = 'gura'
+on conflict do nothing;
+
+insert into portfolio_tech_tags (name, slug) values
+  ('React', 'react'),
+  ('Route-level code splitting', 'route-level-code-splitting'),
+  ('Supabase', 'supabase')
+on conflict (slug) do nothing;
+delete from project_tech_tags where project_id = (select id from projects where slug = 'gura');
+insert into project_tech_tags (project_id, tag_id)
+select p.id, t.id from projects p join portfolio_tech_tags t on t.slug in ('react', 'route-level-code-splitting', 'supabase')
+where p.slug = 'gura'
+on conflict do nothing;
+
+-- 2e. Case studies (edit later in Dashboard > Portfolio > project > Case Study tab)
 update projects set
   case_study = true,
   case_study_order = 1,
+  case_study_title = 'Gura',
+  case_study_kicker = 'Product design · 2026',
+  case_study_summary = 'Penta Global''s spatial AI platform for government and infrastructure, explained in one scroll, with eleven recorded demos. Concept, design and build, alone. Live.',
+  case_study_sections = '[{"heading":"Problem","body":"Gura is Penta Global''s spatial AI platform for government and infrastructure, and it does five different jobs, from conversation to operational coordination. Most of the people it is sold to have never bought anything in this category, because the category did not have a name yet. The site had to explain a sovereign, on-premise platform in one scroll, show the product answering a question across their systems, and still give a skeptical evaluator a reason to book a demo."},{"heading":"Constraints","body":"I did the concept, the design and the build alone, with no developer to hand a file to. The buyers are government and utility teams, so every claim had to stay inside what the product does: customer-controlled deployment, data residency, and working with the GIS they already run. The recorded demos run four minutes each and had to work without sound, on a phone, in a meeting."},{"heading":"Decisions and trade-offs","body":"One question, followed to the end. The home page is an eleven-step scroll, from the map and the question through filtering to one answer and its sources. The order is fixed and the page long, so I gave it a skip control and kept each step readable at phone size. Buyers arrive with a question, not a product tour.\nFive named agents instead of one assistant. Camilia, Idrisi, Jupiter, Caesar and Da Vinci each get a verb and a line. Five names is a lot for a first-time visitor, so the roster appears only after the page has shown one of them working. Folding them into \"AI\" would have misrepresented what the customer buys.\nA demo library, not one reel. Each of the eleven recordings has its own page with the question it answers; the player loads only when pressed. That is eleven pages of copy and a thumbnail each, but a public-safety buyer never sits through the water demo."},{"heading":"What shipped","body":"The site is live at gura-global.ai: a home page that walks the journey, a platform page, the five agents, eleven recorded demos each on its own page, and a contact page with a demo request. It runs light and dark, and the demo pages default to light so the thumbnails read. It is a React app I built and split by route, so the landing page never carries the demo player."},{"heading":"Outcome","body":"There is no analytics on the site, so I cannot tell you how many people watch a demo or ask for one, and I will not invent a number. What I can say is that the whole product argument now sits on one page, all eleven demos are watchable from it, and I can change any part of it myself, with no page builder or CMS in between."}]'::jsonb,
+  case_study_duration = '<!-- [OMAR] question: Gura: how long did the site take? -->',
+  case_study_shipped = 'Live site at gura-global.ai',
+  case_study_team = 'Solo',
+  role = 'Concept, design and build',
+  hide_role = false
+where slug = 'gura';
+
+update projects set
+  case_study = true,
+  case_study_order = 2,
   case_study_title = 'Viganium Loyalty Wallet',
   case_study_kicker = 'Product design · 2026',
   case_study_summary = 'A loyalty wallet for a Saudi group of companies, designed and built alone in a few days. Working Apple and Google Wallet passes, not a mockup.',
@@ -109,7 +149,7 @@ where slug = 'viganium-loyalty-wallet';
 
 update projects set
   case_study = true,
-  case_study_order = 2,
+  case_study_order = 3,
   case_study_title = 'Portfolio platform with a CMS',
   case_study_kicker = 'Product design · 2026',
   case_study_summary = 'A custom portfolio for a set designer, with a Supabase CMS so she updates projects, galleries and copy without touching code. Live.',
@@ -124,8 +164,8 @@ update projects set
 where slug = 'premium-portfolio-platform';
 
 update projects set
-  case_study = true,
-  case_study_order = 3,
+  case_study = false,
+  case_study_order = 0,
   case_study_title = 'Interactive wedding invitation',
   case_study_kicker = 'Product design · 2026',
   case_study_summary = 'A one-hand, one-page invitation that opens from a sealed envelope, with venue map and directions. Live.',
@@ -145,7 +185,7 @@ The experience was designed with a mobile-first approach, ensuring smooth perfor
 The experience was designed with a mobile-first approach, ensuring smooth performance across devices while maintaining an elegant and memorable presentation.'
 where slug = 'interactive-wedding-invitation';
 
--- 2e. Viganium gallery: remove the two phone photos of the real pass (raw ISO expiry,
+-- 2f. Viganium gallery: remove the two phone photos of the real pass (raw ISO expiry,
 --     a name and a card number) and put a sample pass card first.
 delete from project_gallery
 where project_id = (select id from projects where slug = 'viganium-loyalty-wallet')

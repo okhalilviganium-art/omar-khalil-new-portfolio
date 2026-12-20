@@ -342,7 +342,7 @@ export default function ProjectDetailClient({
               <div className="pd-section-inner">
                 {sec.heading && <h2 className="pd-section-title">{sec.heading}</h2>}
                 <div className="pd-overview-text pd-narrative">
-                  <CaseStudyBody body={sec.body} />
+                  <CaseStudyBody body={sec.body} boldLead={/^decisions/i.test(sec.heading.trim())} />
                 </div>
               </div>
             </section>

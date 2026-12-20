@@ -83,9 +83,48 @@ const omar = (question: string) => `<!-- [OMAR] question: ${question} -->`;
 
 /** Case-study settings for three projects, until the SQL sets them on the projects. */
 export const pendingCaseStudies: Record<string, Partial<Project>> = {
-  "viganium-loyalty-wallet": {
+  gura: {
     caseStudy: true,
     caseStudyOrder: 1,
+    caseStudyTitle: "Gura",
+    caseStudyKicker: "Product design · 2026",
+    caseStudySummary:
+      "Penta Global's spatial AI platform for government and infrastructure, explained in one scroll, with eleven recorded demos. Concept, design and build, alone. Live.",
+    hideRole: false,
+    role: "Concept, design and build",
+    caseStudyDuration: omar("Gura: how long did the site take?"),
+    caseStudyShipped: "Live site at gura-global.ai",
+    caseStudyTeam: "Solo",
+    caseStudySections: [
+      {
+        heading: "Problem",
+        body: "Gura is Penta Global's spatial AI platform for government and infrastructure, and it does five different jobs, from conversation to operational coordination. Most of the people it is sold to have never bought anything in this category, because the category did not have a name yet. The site had to explain a sovereign, on-premise platform in one scroll, show the product answering a question across their systems, and still give a skeptical evaluator a reason to book a demo.",
+      },
+      {
+        heading: "Constraints",
+        body: "I did the concept, the design and the build alone, with no developer to hand a file to. The buyers are government and utility teams, so every claim had to stay inside what the product does: customer-controlled deployment, data residency, and working with the GIS they already run. The recorded demos run four minutes each and had to work without sound, on a phone, in a meeting.",
+      },
+      {
+        heading: "Decisions and trade-offs",
+        body: [
+          "One question, followed to the end. The home page is an eleven-step scroll, from the map and the question through filtering to one answer and its sources. The order is fixed and the page long, so I gave it a skip control and kept each step readable at phone size. Buyers arrive with a question, not a product tour.",
+          "Five named agents instead of one assistant. Camilia, Idrisi, Jupiter, Caesar and Da Vinci each get a verb and a line. Five names is a lot for a first-time visitor, so the roster appears only after the page has shown one of them working. Folding them into \"AI\" would have misrepresented what the customer buys.",
+          "A demo library, not one reel. Each of the eleven recordings has its own page with the question it answers; the player loads only when pressed. That is eleven pages of copy and a thumbnail each, but a public-safety buyer never sits through the water demo.",
+        ].join("\n"),
+      },
+      {
+        heading: "What shipped",
+        body: "The site is live at gura-global.ai: a home page that walks the journey, a platform page, the five agents, eleven recorded demos each on its own page, and a contact page with a demo request. It runs light and dark, and the demo pages default to light so the thumbnails read. It is a React app I built and split by route, so the landing page never carries the demo player.",
+      },
+      {
+        heading: "Outcome",
+        body: "There is no analytics on the site, so I cannot tell you how many people watch a demo or ask for one, and I will not invent a number. What I can say is that the whole product argument now sits on one page, all eleven demos are watchable from it, and I can change any part of it myself, with no page builder or CMS in between.",
+      },
+    ],
+  },
+  "viganium-loyalty-wallet": {
+    caseStudy: true,
+    caseStudyOrder: 2,
     caseStudyTitle: "Viganium Loyalty Wallet",
     caseStudyKicker: "Product design · 2026",
     caseStudySummary:
@@ -133,7 +172,7 @@ export const pendingCaseStudies: Record<string, Partial<Project>> = {
   },
   "premium-portfolio-platform": {
     caseStudy: true,
-    caseStudyOrder: 2,
+    caseStudyOrder: 3,
     title: "Portfolio platform with a CMS",
     caseStudyTitle: "Portfolio platform with a CMS",
     caseStudyKicker: "Product design · 2026",
@@ -172,8 +211,9 @@ export const pendingCaseStudies: Record<string, Partial<Project>> = {
     ],
   },
   "interactive-wedding-invitation": {
-    caseStudy: true,
-    caseStudyOrder: 3,
+    // Out of the homepage case studies; stays published in the work grid with its story.
+    caseStudy: false,
+    caseStudyOrder: 0,
     title: "Interactive wedding invitation",
     caseStudyTitle: "Interactive wedding invitation",
     caseStudyKicker: "Product design · 2026",
@@ -214,6 +254,29 @@ export const pendingCaseStudies: Record<string, Partial<Project>> = {
       "This project reimagines the traditional wedding invitation as an immersive digital experience.\n\nThe experience was designed with a mobile-first approach, ensuring smooth performance across devices while maintaining an elegant and memorable presentation.",
   },
 };
+
+/** Projects the SQL creates if they do not exist yet (images are uploaded in the dashboard). */
+export const pendingNewProjects = [
+  {
+    slug: "gura",
+    title: "Gura",
+    year: "2026",
+    live: "https://gura-global.ai",
+    // Draft until the cover and gallery are uploaded; publish it in the dashboard.
+    status: "draft",
+    featured: false,
+    firstInWorkGrid: true,
+    categories: [
+      { name: "Product Design", slug: "product-design" },
+      { name: "UI/UX", slug: "ui-ux" },
+    ],
+    techStack: [
+      { name: "React", slug: "react" },
+      { name: "Route-level code splitting", slug: "route-level-code-splitting" },
+      { name: "Supabase", slug: "supabase" },
+    ],
+  },
+];
 
 /**
  * Viganium gallery: the two phone photos of the real pass (they show a raw

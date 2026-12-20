@@ -352,6 +352,7 @@ h3.service-name { font-weight: 600; font-size: var(--font-size-base); }
 .pd-narrative ol,
 .pd-narrative ul { margin: 0 0 .9rem; padding-left: 1.25rem; color: rgba(232, 234, 246, .78); line-height: 1.75; }
 .pd-narrative li + li { margin-top: .5rem; }
+.pd-narrative strong { color: var(--text); font-weight: 600; }
 
 /* ---------- 14. Sample pass card in a gallery ---------- */
 .pass-card-wrap { margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: .6rem; }
