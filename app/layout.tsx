@@ -5,7 +5,7 @@ import { siteConfig } from "@/lib/site-config";
 
 const TITLE = `${siteConfig.name} — ${siteConfig.jobTitle}`;
 const DESCRIPTION =
-  "Product and motion designer in Cairo. Digital products, campaigns and motion for brands across Egypt and the Gulf, with the front end built in Next.js, React and TypeScript.";
+  "Senior product designer in Cairo. I design digital products end to end: the flows, the interface, the design system and the front end that ships it, in Next.js, React and TypeScript.";
 import "./globals.css";
 
 const bebasNeue = Bebas_Neue({
