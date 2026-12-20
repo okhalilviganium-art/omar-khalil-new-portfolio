@@ -81,13 +81,6 @@ export const pendingServices: { name: string; desc: string }[] = [
 /** Marker left where only Omar can supply the fact. Kept as an HTML comment on the page. */
 const omar = (question: string) => `<!-- [OMAR] question: ${question} -->`;
 
-const TEMPLATE_HEADINGS = ["Problem", "Constraints", "Decisions and trade-offs", "What shipped", "Outcome"];
-const templateSections = (project: string) =>
-  TEMPLATE_HEADINGS.map((heading) => ({
-    heading,
-    body: omar(`${project}: what goes under "${heading}"?`),
-  }));
-
 /** Case-study settings for three projects, until the SQL sets them on the projects. */
 export const pendingCaseStudies: Record<string, Partial<Project>> = {
   "viganium-loyalty-wallet": {
@@ -141,30 +134,82 @@ export const pendingCaseStudies: Record<string, Partial<Project>> = {
   "premium-portfolio-platform": {
     caseStudy: true,
     caseStudyOrder: 2,
+    title: "Portfolio platform with a CMS",
     caseStudyTitle: "Portfolio platform with a CMS",
     caseStudyKicker: "Product design · 2026",
     caseStudySummary:
       "A custom portfolio for a set designer, with a Supabase CMS so she updates projects, galleries and copy without touching code. Live.",
     hideRole: false,
-    role: omar("Portfolio platform: your role?"),
-    caseStudyDuration: omar("Portfolio platform: how long did it take?"),
-    caseStudyShipped: omar("Portfolio platform: what shipped, in a few words?"),
-    caseStudyTeam: omar("Portfolio platform: who else worked on it?"),
-    caseStudySections: templateSections("Portfolio platform"),
+    role: "Design and build",
+    caseStudyDuration: "About a week",
+    caseStudyShipped: "Portfolio site with a CMS",
+    caseStudyTeam: "Solo",
+    caseStudySections: [
+      {
+        heading: "Problem",
+        body: "She designs locations for film and television. Her work was spread across folders and drives, and she wanted one place online where a producer or a director could see it. She also wanted to keep that place current herself, without waiting on me every time she finished a project. Images had to open fast, and each project had to carry its credits.",
+      },
+      {
+        heading: "Constraints",
+        body: "One week, one person: me. She does not write code, so everything I built had to run from a browser she already knows. Her projects are photographs of sets, big files that turn a page slow if they go up as they come off the camera. Credits are part of the work in this field, so the system had to hold them from the first project, not after a redesign.",
+      },
+      {
+        heading: "Decisions and trade-offs",
+        body: [
+          "- A CMS instead of a static build. A static site would have shipped faster and cost less to host, but every new project would come back to me. I took on a database, an upload flow and a sign-in, because she should be able to publish without me.",
+          "- A compression script instead of exporting by hand. I could have asked her to export smaller files herself. I wrote a Python tool that reduces each image on upload, with no loss she can see. It cost me time inside a one-week build and one more thing to keep working, but the site stays fast and she never thinks about file size.",
+          "- Credits stored with the project, not typed into the page. Typed credits would have meant a code change for every new project, so I put a credits field in the upload form. The form got longer; the record of who built a set now travels with the set.",
+        ].join("\n"),
+      },
+      {
+        heading: "What shipped",
+        body: "A projects index, one page per project, and a contact route that goes straight to her. She signs in, uploads her images, writes the project, adds the credits and publishes. Images are compressed on the way in. Built with Next.js, React, TypeScript and Supabase, and I did all of it myself in about a week.",
+      },
+      {
+        heading: "Outcome",
+        body: "The work has one address now, and she owns it: new projects go up from her own account, credits included, without a developer. There is no traffic figure to report, because none was tracked, so I am not inventing one. What I can stand behind is the speed of the page and the fact that she can run it without me.",
+      },
+    ],
   },
   "interactive-wedding-invitation": {
     caseStudy: true,
     caseStudyOrder: 3,
+    title: "Interactive wedding invitation",
     caseStudyTitle: "Interactive wedding invitation",
     caseStudyKicker: "Product design · 2026",
     caseStudySummary:
       "A one-hand, one-page invitation that opens from a sealed envelope, with venue map and directions. Live.",
     hideRole: false,
-    role: omar("Wedding invitation: your role?"),
-    caseStudyDuration: omar("Wedding invitation: how long did it take?"),
-    caseStudyShipped: omar("Wedding invitation: what shipped, in a few words?"),
-    caseStudyTeam: omar("Wedding invitation: who else worked on it?"),
-    caseStudySections: templateSections("Wedding invitation"),
+    role: "Design and build",
+    caseStudyDuration: "About a week each",
+    caseStudyShipped: "Nine invitations",
+    caseStudyTeam: "Solo",
+    caseStudySections: [
+      {
+        heading: "Problem",
+        body: "An invitation has one job and a short window to do it: tell a guest when, where and how to get there, and sound like the couple rather than a template. A printed card cannot be corrected, and a group message gets buried. The couples wanted a link they could send out, and a guest who opens it on a phone should have everything in front of them without hunting.",
+      },
+      {
+        heading: "Constraints",
+        body: "Nine invitations, nine couples, about a week each, all built by me alone. Each went to more than 400 guests, most of them opening it on a phone. No app, no login, no instructions. And every couple wanted it to look like their wedding, not like the last one I made.",
+      },
+      {
+        heading: "Decisions and trade-offs",
+        body: [
+          "- One page instead of a site. I could have built pages for the venue, the schedule and the details. I kept one page and one scroll, which cost me the room to say much and made every line fight for its place. A guest with the link for eight seconds should not have to navigate.",
+          "- Designed for a thumb, not a desktop shrunk down. One column, large targets, nothing that needs a second hand or a zoom. That ruled out the wide editorial layout that would look better in my portfolio. The guest is standing at a venue holding a phone, not at a laptop.",
+          "- An envelope to open before the invitation. It is a tap before anything appears, which adds a step to the one thing they came for. I kept it because the envelope is the moment a link becomes an event, and the only place in the page where a small delay is the point.",
+        ].join("\n"),
+      },
+      {
+        heading: "What shipped",
+        body: "One page that opens from a sealed envelope: the couple's names, a countdown to the date, the venue on a map with directions, and the details a guest needs to arrive. Built with Next.js, React and TypeScript. Nine of these exist, each drawn for its own couple, each delivered in about a week.",
+      },
+      {
+        heading: "Outcome",
+        body: "Nine invitations, each sent to more than 400 guests. That is the one number I can give you: I did not track opens or RSVPs, and I will not invent a rate. What I can stand behind is the format, one link that a guest opens and reads in one hand, with the map and the countdown already there.",
+      },
+    ],
     fullDescription:
       "This project reimagines the traditional wedding invitation as an immersive digital experience.\n\nThe experience was designed with a mobile-first approach, ensuring smooth performance across devices while maintaining an elegant and memorable presentation.",
   },
