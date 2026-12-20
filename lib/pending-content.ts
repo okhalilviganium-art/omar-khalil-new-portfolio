@@ -92,7 +92,7 @@ export const pendingCaseStudies: Record<string, Partial<Project>> = {
       "Penta Global's spatial AI platform for government and infrastructure, explained in one scroll, with eleven recorded demos. Concept, design and build, alone. Live.",
     hideRole: false,
     role: "Concept, design and build",
-    caseStudyDuration: omar("Gura: how long did the site take?"),
+    caseStudyDuration: "About a month",
     caseStudyShipped: "Live site at gura-global.ai",
     caseStudyTeam: "Solo",
     caseStudySections: [
@@ -118,7 +118,7 @@ export const pendingCaseStudies: Record<string, Partial<Project>> = {
       },
       {
         heading: "Outcome",
-        body: "There is no analytics on the site, so I cannot tell you how many people watch a demo or ask for one, and I will not invent a number. What I can say is that the whole product argument now sits on one page, all eleven demos are watchable from it, and I can change any part of it myself, with no page builder or CMS in between.",
+        body: "No traffic or demo-play numbers were tracked for this build, so I cannot tell you how many people watch a demo or ask for one, and I will not invent a number. What I can say is that the whole product argument now sits on one page, all eleven demos are watchable from it, and I can change any part of it myself, with no page builder or CMS in between.",
       },
     ],
   },
@@ -262,8 +262,8 @@ export const pendingNewProjects = [
     title: "Gura",
     year: "2026",
     live: "https://gura-global.ai",
-    // Draft until the cover and gallery are uploaded; publish it in the dashboard.
-    status: "draft",
+    // Same status as the other published projects, so the case study is live after the SQL.
+    status: "published",
     featured: false,
     firstInWorkGrid: true,
     categories: [
