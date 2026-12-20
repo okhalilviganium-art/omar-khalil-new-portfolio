@@ -3,7 +3,7 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import type { ContactData } from "@/types";
 import { insertMessage } from "@/lib/supabase/messages";
-import { siteConfig, profileLinks, whatsappUrl, phoneUrl } from "@/lib/site-config";
+import { siteConfig, whatsappUrl, phoneUrl } from "@/lib/site-config";
 
 interface ContactProps {
   data: ContactData;
@@ -28,12 +28,7 @@ export default function Contact({ data }: ContactProps) {
   const contactEmail = (data.email || siteConfig.email).toLowerCase();
   const wa = whatsappUrl();
   const tel = phoneUrl();
-  const socials = [
-    ...data.socials,
-    ...profileLinks
-      .filter((l) => !data.socials.some((s) => s.url === l.url))
-      .map((l) => ({ icon: l.icon, url: l.url, title: l.label })),
-  ];
+  const socials = data.socials;
 
   const isValidEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
@@ -94,6 +89,16 @@ export default function Contact({ data }: ContactProps) {
         <p className="contact-sub" id="dyn-ct-sub">{data.subtitle}</p>
         <a className="contact-email" id="dyn-ct-email" href={`mailto:${contactEmail}`}>
           {contactEmail}
+        </a>
+        {/* LinkedIn: filled from the dashboard. Leave href empty; the dashboard sets it. The link stays hidden until href is set. */}
+        <a
+          className="contact-email contact-email--linkedin"
+          id="linkedin-link"
+          data-social="linkedin"
+          href={data.linkedin || undefined}
+          rel="me"
+        >
+          LinkedIn
         </a>
         <div className="contact-channels">
           <a className="btn-glow" href={`mailto:${contactEmail}`}>

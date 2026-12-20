@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import type { Project, ProjectGalleryItem } from "@/types";
+import { CaseStudyBody, MetaValue, PassCard } from "@/components/ui/CaseStudyText";
 
 interface NavProject {
   slug: string | null;
@@ -206,7 +207,9 @@ export default function ProjectDetailClient({
             onClick={(e) => e.stopPropagation()}
             style={{ opacity: imgTransition ? 0 : 1, transition: "opacity .15s ease" }}
           >
-            {lightboxItem.mediaType === "video" ? (
+            {lightboxItem.mediaType === "card" ? (
+              <PassCard lines={lightboxItem.url} caption={lightboxItem.caption} />
+            ) : lightboxItem.mediaType === "video" ? (
               <video
                 ref={(el) => registerLightboxVideo(lightboxIndex, el)}
                 src={lightboxItem.url}
@@ -285,55 +288,66 @@ export default function ProjectDetailClient({
             <p className="pd-hero-sub">{project.shortDescription}</p>
           )}
           <div className="pd-hero-meta">
-            {project.client && (
-              <div className="pd-meta-item">
-                <span className="pd-meta-label">Client</span>
-                <span className="pd-meta-val">{project.client}</span>
-              </div>
-            )}
-            {project.year && (
-              <div className="pd-meta-item">
-                <span className="pd-meta-label">Year</span>
-                <span className="pd-meta-val">{project.year}</span>
-              </div>
-            )}
-            {showRole && (
-              <div className="pd-meta-item">
-                <span className="pd-meta-label">Role</span>
-                <span className="pd-meta-val">{project.role}</span>
-              </div>
-            )}
-            {project.category && (
-              <div className="pd-meta-item">
-                <span className="pd-meta-label">Service</span>
-                <span className="pd-meta-val">{project.category}</span>
-              </div>
+            {project.caseStudy ? (
+              <>
+                {[
+                  ["Role", project.role],
+                  ["Duration", project.caseStudyDuration],
+                  ["Shipped", project.caseStudyShipped],
+                  ["Team", project.caseStudyTeam],
+                ].map(([label, value]) => (
+                  <div className="pd-meta-item" key={label}>
+                    <span className="pd-meta-label">{label}</span>
+                    <span className="pd-meta-val"><MetaValue value={value || ""} /></span>
+                  </div>
+                ))}
+              </>
+            ) : (
+              <>
+              {project.client && (
+                <div className="pd-meta-item">
+                  <span className="pd-meta-label">Client</span>
+                  <span className="pd-meta-val">{project.client}</span>
+                </div>
+              )}
+              {project.year && (
+                <div className="pd-meta-item">
+                  <span className="pd-meta-label">Year</span>
+                  <span className="pd-meta-val">{project.year}</span>
+                </div>
+              )}
+              {showRole && (
+                <div className="pd-meta-item">
+                  <span className="pd-meta-label">Role</span>
+                  <span className="pd-meta-val">{project.role}</span>
+                </div>
+              )}
+              {project.category && (
+                <div className="pd-meta-item">
+                  <span className="pd-meta-label">Service</span>
+                  <span className="pd-meta-val">{project.category}</span>
+                </div>
+              )}
+              </>
             )}
           </div>
         </div>
       </header>
 
-      {/* Case study: the full story replaces the overview */}
+      {/* Case study: each section of the story replaces the single overview */}
       {sections.length > 0 ? (
-        <section className="pd-section" aria-label="Case study">
-          <div className="pd-section-inner">
-            <h2 className="pd-section-title">Case study</h2>
-            <div className="pd-narrative">
-              {sections.map((sec, si) => (
-                <div key={si}>
-                  {sec.heading && <h3>{sec.heading}</h3>}
-                  {sec.body
-                    .split(/\r?\n/)
-                    .map((para) => para.trim())
-                    .filter(Boolean)
-                    .map((para, i) => (
-                      <p key={i}>{para}</p>
-                    ))}
+        <>
+          {sections.map((sec, si) => (
+            <section className="pd-section" aria-label={sec.heading || "Case study"} key={si}>
+              <div className="pd-section-inner">
+                {sec.heading && <h2 className="pd-section-title">{sec.heading}</h2>}
+                <div className="pd-overview-text pd-narrative">
+                  <CaseStudyBody body={sec.body} />
                 </div>
-              ))}
-            </div>
-          </div>
-        </section>
+              </div>
+            </section>
+          ))}
+        </>
       ) : project.fullDescription && (
         <section className="pd-section" aria-label="Project overview">
           <div className="pd-section-inner">
@@ -353,7 +367,9 @@ export default function ProjectDetailClient({
           <div className="pd-section-inner">
             <h2 className="pd-section-title">Gallery</h2>
             <div className="pd-gallery-grid">
-              {project.gallery.map((item, i) => (
+              {project.gallery.map((item, i) => item.mediaType === "card" ? (
+                <PassCard key={i} lines={item.url} caption={item.caption} />
+              ) : (
                 <button
                   key={i}
                   className="pd-gallery-item"

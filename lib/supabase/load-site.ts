@@ -9,6 +9,7 @@ import {
   pendingContentEnabled,
   pendingSettings,
   pendingStatCards,
+  pendingServices,
 } from "@/lib/pending-content";
 
 const HOME_KEYS = [
@@ -130,6 +131,11 @@ export async function loadSiteData(): Promise<SiteData> {
 
   try {
     serviceCards = await getServices();
+    if (pendingContentEnabled()) {
+      serviceCards = serviceCards.map((c, i) =>
+        pendingServices[i] ? { ...c, name: pendingServices[i].name, desc: pendingServices[i].desc } : c
+      );
+    }
   } catch (e) {
     console.error("Services ERROR:", e);
   }
@@ -229,6 +235,8 @@ export async function loadSiteData(): Promise<SiteData> {
       title: settings.contact_title || "",
       subtitle: settings.contact_subtitle || "",
       email: settings.contact_email || "",
+      // Set in Dashboard > Hero > LinkedIn; the contact link stays hidden while empty.
+      linkedin: settings.hero_social_linkedin || "",
       socials,
     },
   };

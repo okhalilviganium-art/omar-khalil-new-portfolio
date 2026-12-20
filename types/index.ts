@@ -73,6 +73,10 @@ export interface Project {
   caseStudySections: CaseStudySection[];
   /** Hide the Role field on the project page. */
   hideRole: boolean;
+  /** Case-study meta box: shown with Role as Role, Duration, Shipped, Team. */
+  caseStudyDuration: string;
+  caseStudyShipped: string;
+  caseStudyTeam: string;
 }
 
 export interface CaseStudySection {
@@ -95,7 +99,8 @@ export interface ProjectTechTag {
 export interface ProjectGalleryItem {
   id: string;
   projectId: string;
-  mediaType: "image" | "video";
+  /** "card" is a text card (e.g. a sample pass): its lines are in `url`, one per line. */
+  mediaType: "image" | "video" | "card";
   mediaId: string;
   url: string;
   caption: string;
@@ -202,6 +207,7 @@ export interface SiteData {
     title: string;
     subtitle: string;
     email: string;
+    linkedin: string;
     socials: Social[];
   };
 }

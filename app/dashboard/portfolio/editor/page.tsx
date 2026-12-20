@@ -54,6 +54,9 @@ export default async function ProjectEditorPage({
     caseStudySummary: project.caseStudySummary || "",
     caseStudySections: project.caseStudySections || [],
     hideRole: project.hideRole || false,
+    caseStudyDuration: project.caseStudyDuration || "",
+    caseStudyShipped: project.caseStudyShipped || "",
+    caseStudyTeam: project.caseStudyTeam || "",
   };
 
   return (

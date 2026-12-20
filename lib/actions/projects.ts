@@ -28,6 +28,8 @@ function dbToProject(row: DbProject): Project {
     caseStudyTitle: row.case_study_title || "", caseStudyKicker: row.case_study_kicker || "",
     caseStudySummary: row.case_study_summary || "", caseStudySections: [],
     hideRole: row.hide_role === true,
+    caseStudyDuration: row.case_study_duration || "", caseStudyShipped: row.case_study_shipped || "",
+    caseStudyTeam: row.case_study_team || "",
   };
 }
 

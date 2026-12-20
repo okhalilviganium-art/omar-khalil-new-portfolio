@@ -44,6 +44,9 @@ interface Props {
     caseStudySummary: string;
     caseStudySections: { heading: string; body: string }[];
     hideRole: boolean;
+    caseStudyDuration: string;
+    caseStudyShipped: string;
+    caseStudyTeam: string;
   };
   allCategories: DbCategory[];
   allTechTags: DbTechTag[];
@@ -52,7 +55,7 @@ interface Props {
 type Tab = "general" | "casestudy" | "media" | "categories" | "techstack" | "links" | "publishing";
 
 /** The headings a full case study uses, in order. "Add the standard sections" fills these in. */
-const STANDARD_SECTIONS = ["What it is", "The problem", "My role", "Constraints", "Decisions", "What shipped", "Result"];
+const STANDARD_SECTIONS = ["Problem", "Constraints", "Decisions and trade-offs", "What shipped", "Outcome"];
 
 const TABS: { key: Tab; label: string; icon: string }[] = [
   { key: "general", label: "General", icon: "bi-pencil" },
@@ -94,6 +97,9 @@ export default function ProjectEditor({ project, allCategories, allTechTags }: P
     caseStudySummary: project.caseStudySummary,
     caseStudySections: project.caseStudySections as { heading: string; body: string }[],
     hideRole: project.hideRole,
+    caseStudyDuration: project.caseStudyDuration,
+    caseStudyShipped: project.caseStudyShipped,
+    caseStudyTeam: project.caseStudyTeam,
     selectedCatIds: project.categories.map((c) => c.id) as string[],
     selectedTagIds: project.techStack.map((t) => t.id) as string[],
   };
@@ -156,6 +162,9 @@ export default function ProjectEditor({ project, allCategories, allTechTags }: P
       values.caseStudySections.filter((sec) => sec.heading.trim() || sec.body.trim())
     ));
     fd.append("hide_role", String(values.hideRole));
+    fd.append("case_study_duration", values.caseStudyDuration);
+    fd.append("case_study_shipped", values.caseStudyShipped);
+    fd.append("case_study_team", values.caseStudyTeam);
     fd.append("category_ids", JSON.stringify(selectedCatIds));
     fd.append("tech_tag_ids", JSON.stringify(selectedTagIds));
     fd.append("gallery", JSON.stringify(gallery.map((g, i) => ({
@@ -449,6 +458,31 @@ export default function ProjectEditor({ project, allCategories, allTechTags }: P
           </div>
 
           <div className="dash-section" style={{ marginBottom: 0 }}>
+            <div className="dash-section-title">Meta box on the project page</div>
+            <div style={{ fontSize: ".72rem", color: "var(--text-muted)", marginTop: ".5rem" }}>
+              For case studies the box under the title shows Role, Duration, Shipped and Team. Role is the Role field on the General tab.
+            </div>
+            <div className="dash-grid dash-grid-2" style={{ marginTop: "1rem" }}>
+              <div className="dash-field">
+                <label>Role</label>
+                <input value={values.role} onChange={(e) => setValue("role", e.target.value)} placeholder="Product design and build" />
+              </div>
+              <div className="dash-field">
+                <label>Duration</label>
+                <input value={values.caseStudyDuration} onChange={(e) => setValue("caseStudyDuration", e.target.value)} placeholder="A few days" />
+              </div>
+              <div className="dash-field">
+                <label>Shipped</label>
+                <input value={values.caseStudyShipped} onChange={(e) => setValue("caseStudyShipped", e.target.value)} placeholder="Apple Wallet and Google Wallet passes" />
+              </div>
+              <div className="dash-field">
+                <label>Team</label>
+                <input value={values.caseStudyTeam} onChange={(e) => setValue("caseStudyTeam", e.target.value)} placeholder="Solo" />
+              </div>
+            </div>
+          </div>
+
+          <div className="dash-section" style={{ marginBottom: 0 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".75rem", flexWrap: "wrap" }}>
               <div className="dash-section-title" style={{ margin: 0, border: 0, padding: 0 }}>
                 In-depth story ({sections.length} {sections.length === 1 ? "section" : "sections"})
@@ -463,7 +497,7 @@ export default function ProjectEditor({ project, allCategories, allTechTags }: P
               </div>
             </div>
             <div style={{ fontSize: ".72rem", color: "var(--text-muted)", marginTop: ".5rem" }}>
-              When this has text, it replaces the single &quot;Overview&quot; on the project page. Leave a blank line between paragraphs. Empty sections are not shown.
+              When this has text, each section replaces the single &quot;Overview&quot; on the project page. One paragraph per line. Start lines with &quot;1. &quot; for a numbered list or &quot;- &quot; for bullets.
             </div>
 
             {sections.length === 0 && (
@@ -479,7 +513,7 @@ export default function ProjectEditor({ project, allCategories, allTechTags }: P
                     <input
                       value={sec.heading}
                       onChange={(e) => updateSection(idx, "heading", e.target.value)}
-                      placeholder="Heading, e.g. The problem"
+                      placeholder="Heading, e.g. Problem"
                       aria-label={`Section ${idx + 1} heading`}
                       style={{ flex: 1 }}
                     />
@@ -529,6 +563,10 @@ export default function ProjectEditor({ project, allCategories, allTechTags }: P
                   style={{ display: "none" }}
                   onChange={(e) => handleGalleryUpload(e.target.files)}
                 />
+                <button className="dash-btn dash-btn-sm" type="button" title="A text card, e.g. a sample pass. One line of text per line."
+                  onClick={() => setGallery((prev) => [{ id: crypto.randomUUID(), mediaType: "card", mediaId: "", url: "Line one\nLine two\nLine three", caption: "", thumbnailUrl: "", orderIndex: 0 }, ...prev])}>
+                  <i className="bi bi-card-text" /> Add text card
+                </button>
                 <button className="dash-btn dash-btn-sm dash-btn-add" onClick={() => galleryRef.current?.click()} disabled={uploadingGallery}>
                   <i className="bi bi-plus-lg" /> {uploadingGallery ? "Uploading..." : "Add Media"}
                 </button>
@@ -568,7 +606,14 @@ export default function ProjectEditor({ project, allCategories, allTechTags }: P
                   }}
                 >
                   <div style={{ position: "relative", paddingBottom: "65%", background: "#060c18" }}>
-                    {item.mediaType === "video" ? (
+                    {item.mediaType === "card" ? (
+                      <textarea
+                        value={item.url}
+                        onChange={(e) => setGallery((prev) => prev.map((g, i) => (i === idx ? { ...g, url: e.target.value } : g)))}
+                        aria-label="Card lines, one per line"
+                        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", padding: "2rem .75rem .75rem", background: "#0a0d16", color: "var(--text)", border: 0, resize: "none", fontFamily: "'Space Mono',monospace", fontSize: ".7rem", lineHeight: 1.6 }}
+                      />
+                    ) : item.mediaType === "video" ? (
                       <>
                         <video src={item.url} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} muted preload="metadata" />
                         <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0,0,0,.3)" }}>
@@ -585,8 +630,8 @@ export default function ProjectEditor({ project, allCategories, allTechTags }: P
                       style={{ position: "absolute", top: 4, right: 4, width: 22, height: 22, borderRadius: "50%", background: "rgba(0,0,0,.7)", color: "#fff", border: "none", cursor: "pointer", fontSize: ".6rem", display: "flex", alignItems: "center", justifyContent: "center" }}>
                       <i className="bi bi-trash" />
                     </button>
-                    <span style={{ position: "absolute", top: 4, left: 4, padding: "2px 6px", background: item.mediaType === "video" ? "rgba(0,212,255,.9)" : "rgba(108,99,255,.9)", borderRadius: 3, fontFamily: "'Space Mono',monospace", fontSize: ".5rem", color: "#fff", textTransform: "uppercase", display: "flex", alignItems: "center", gap: "3px" }}>
-                      {item.mediaType === "video" ? <><i className="bi bi-play-circle" /> Video</> : <><i className="bi bi-image" /> Image</>}
+                    <span style={{ position: "absolute", top: 4, left: 4, padding: "2px 6px", background: item.mediaType === "video" ? "rgba(0,212,255,.9)" : item.mediaType === "card" ? "rgba(255,183,77,.95)" : "rgba(108,99,255,.9)", borderRadius: 3, fontFamily: "'Space Mono',monospace", fontSize: ".5rem", color: "#fff", textTransform: "uppercase", display: "flex", alignItems: "center", gap: "3px" }}>
+                      {item.mediaType === "video" ? <><i className="bi bi-play-circle" /> Video</> : item.mediaType === "card" ? <><i className="bi bi-card-text" /> Text card</> : <><i className="bi bi-image" /> Image</>}
                     </span>
                     <div style={{ position: "absolute", bottom: 4, left: 4, right: 4, display: "flex", gap: ".25rem" }}>
                       {idx > 0 && (

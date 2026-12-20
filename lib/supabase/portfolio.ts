@@ -100,6 +100,9 @@ function dbToProject(
     caseStudySummary: row.case_study_summary || "",
     caseStudySections: parseSections(row.case_study_sections),
     hideRole: row.hide_role === true,
+    caseStudyDuration: row.case_study_duration || "",
+    caseStudyShipped: row.case_study_shipped || "",
+    caseStudyTeam: row.case_study_team || "",
   };
 }
 

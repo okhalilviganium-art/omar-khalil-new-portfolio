@@ -45,12 +45,35 @@ html { scroll-behavior: smooth; }
 .home-flow #topbar { position: absolute; }
 
 /* ---------- 2. Navigation ---------- */
-/* Dots on wide screens only; below 1024px a sticky header takes over. */
-.site-head { display: none; }
+/* One header at every width: sticky below 1024px, a fixed 64px bar from
+   1024px up. The dot rail is hidden everywhere; the old "OK" logo is hidden
+   too, since the bar carries the name in the same corner. */
+html { scroll-padding-top: 80px; }
+#main-nav { display: none !important; }
+.home-flow #topbar { display: none; }
+.site-head { display: flex; }
 
-@media (max-width: 1024px) {
-  #main-nav { display: none; }
-  .home-flow #topbar { display: none; }
+@media (min-width: 1024px) {
+  .site-head,
+  .sub-page .site-head {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 99;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    background: var(--bg-deep);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (max-width: 1023.98px) {
   .site-head {
     display: flex;
     position: sticky;
@@ -256,6 +279,10 @@ h3.service-name { font-weight: 600; font-size: var(--font-size-base); }
   border: 0;
 }
 
+/* LinkedIn link: hidden until the dashboard sets its href */
+.contact-email[href=""] { display: none; }
+.contact-email--linkedin:not([href]) { display: none; }
+
 /* ---------- 9. Footer ---------- */
 .site-foot {
   position: relative;
@@ -302,3 +329,38 @@ h3.service-name { font-weight: 600; font-size: var(--font-size-base); }
 @media (max-width: 900px) {
   .pkg-grid, .pkg-strip { grid-template-columns: 1fr; }
 }
+
+/* ---------- 12. Case-study hero: scrim between photo and text ---------- */
+.pd-hero-img-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.78) 100%);
+}
+.pd-hero-img-gradient { z-index: 1; }
+.pd-hero-content { z-index: 2; }
+
+/* ---------- 13. Case-study lists ---------- */
+.pd-narrative ol,
+.pd-narrative ul { margin: 0 0 .9rem; padding-left: 1.25rem; color: rgba(232, 234, 246, .78); line-height: 1.75; }
+.pd-narrative li + li { margin-top: .5rem; }
+
+/* ---------- 14. Sample pass card in a gallery ---------- */
+.pass-card-wrap { margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: .6rem; }
+.pass-card {
+  width: 320px;
+  max-width: 100%;
+  border-radius: 14px;
+  padding: 1.4rem 1.5rem;
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: .45rem;
+}
+.pass-card-line { font-size: .95rem; color: var(--text-muted); }
+.pass-card-line-1 { font-family: 'Space Mono', monospace; font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent2); }
+.pass-card-line-2 { font-family: 'Bebas Neue', sans-serif; font-size: 2.2rem; letter-spacing: .04em; color: var(--text); line-height: 1; }
+.pass-card-caption { font-size: .78rem; color: var(--text-muted); }

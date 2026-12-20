@@ -40,6 +40,9 @@ function caseStudyFields(formData: FormData): Record<string, unknown> {
   str("case_study_title");
   str("case_study_kicker");
   str("case_study_summary");
+  str("case_study_duration");
+  str("case_study_shipped");
+  str("case_study_team");
   const order = formData.get("case_study_order");
   if (order !== null) out.case_study_order = parseInt(order as string, 10) || 0;
   const sections = formData.get("case_study_sections");

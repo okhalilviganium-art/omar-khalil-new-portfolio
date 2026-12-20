@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Bebas_Neue, Outfit, Space_Mono } from "next/font/google";
 import { SITE_URL } from "@/lib/site-url";
-import { siteConfig, profileLinks } from "@/lib/site-config";
+import { siteConfig } from "@/lib/site-config";
 
 const TITLE = `${siteConfig.name} — ${siteConfig.jobTitle}`;
 const DESCRIPTION =
@@ -80,7 +80,7 @@ const jsonLd = {
   description:
     DESCRIPTION,
   url: SITE_URL,
-  sameAs: profileLinks.map((l) => l.url),
+  sameAs: [],
   email: `mailto:${siteConfig.email}`,
   address: { "@type": "PostalAddress", addressLocality: "Cairo", addressCountry: "EG" },
 };

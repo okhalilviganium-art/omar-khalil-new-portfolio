@@ -51,6 +51,9 @@ export interface DbProject {
   case_study_summary?: string | null;
   case_study_sections?: unknown;
   hide_role?: boolean | null;
+  case_study_duration?: string | null;
+  case_study_shipped?: string | null;
+  case_study_team?: string | null;
 }
 
 export interface DbCategory {
