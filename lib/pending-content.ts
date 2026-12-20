@@ -34,7 +34,7 @@ export const pendingSettings: Record<string, string> = {
   hero_cta1_url: "/work",
   hero_cta1_style: "primary",
   hero_cta2_text: "Email me",
-  hero_cta2_url: "mailto:oumar.salah@icloud.com",
+  hero_cta2_url: "mailto:omar.s.khalil@icloud.com",
   hero_cta2_style: "outline",
 
   about_experience: "+11",
@@ -59,7 +59,7 @@ export const pendingSettings: Record<string, string> = {
   contact_title: "Let's talk",
   contact_subtitle:
     "I'm open to product design roles and to freelance work from Cairo. Send me the brief, the role or just a question.",
-  contact_email: "oumar.salah@icloud.com",
+  contact_email: "omar.s.khalil@icloud.com",
 };
 
 export const pendingStatCards: StatCard[] = [

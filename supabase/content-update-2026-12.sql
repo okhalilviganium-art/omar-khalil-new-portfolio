@@ -49,7 +49,7 @@ insert into site_settings (key, value, updated_at) values
   ('hero_cta1_url', '/work', now()),
   ('hero_cta1_style', 'primary', now()),
   ('hero_cta2_text', 'Email me', now()),
-  ('hero_cta2_url', 'mailto:oumar.salah@icloud.com', now()),
+  ('hero_cta2_url', 'mailto:omar.s.khalil@icloud.com', now()),
   ('hero_cta2_style', 'outline', now()),
   ('about_experience', '+11', now()),
   ('about_label', 'About', now()),
@@ -66,7 +66,7 @@ insert into site_settings (key, value, updated_at) values
   ('contact_label', 'Contact', now()),
   ('contact_title', 'Let''s talk', now()),
   ('contact_subtitle', 'I''m open to product design roles and to freelance work from Cairo. Send me the brief, the role or just a question.', now()),
-  ('contact_email', 'oumar.salah@icloud.com', now())
+  ('contact_email', 'omar.s.khalil@icloud.com', now())
 on conflict (key) do update set value = excluded.value, updated_at = now();
 
 -- 2b. Numbers: three cards; the self-rated percentage bars are removed

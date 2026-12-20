@@ -9,7 +9,7 @@ export const siteConfig = {
   fullName: "Omar Salah Attia Khalil",
   jobTitle: "Senior Product Designer",
   location: "Cairo, Egypt",
-  email: "oumar.salah@icloud.com",
+  email: "omar.s.khalil@icloud.com",
 
   /** WhatsApp: country code + number, digits only, e.g. "201234567890". */
   whatsapp: "",
