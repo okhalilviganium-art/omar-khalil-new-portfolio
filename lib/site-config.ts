@@ -18,7 +18,21 @@ export const siteConfig = {
 
   /** Where the "Download CV" button and the footer CV link point. Empty hides both. */
   cv: "",
+
+  /**
+   * The CV linked from the hero and the footer when no CV is uploaded in
+   * Dashboard > Hero (resume_url).
+   */
+  cvFallback:
+    "https://nflaiyeorwkfcmowebgi.supabase.co/storage/v1/object/public/media/resume/1797785254102_Omar_Khalil_-_CV__Senior_Product_Designer_-ec2b5192.pdf",
 };
+
+/** The CV to link to: the uploaded one if there is one, otherwise cvFallback. */
+export function cvUrl(resumeUrl?: string): string {
+  return (resumeUrl || "").trim() || siteConfig.cvFallback;
+}
+
+export const CV_ARIA_LABEL = "Download Omar Khalil's CV as a PDF";
 
 export function whatsappUrl(): string {
   const digits = siteConfig.whatsapp.replace(/[^0-9]/g, "");

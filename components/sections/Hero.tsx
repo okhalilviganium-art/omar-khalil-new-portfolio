@@ -1,6 +1,7 @@
 "use client";
 
 import type { HomeData } from "@/types";
+import { cvUrl, CV_ARIA_LABEL } from "@/lib/site-config";
 
 interface HeroProps {
   data: HomeData;
@@ -100,6 +101,16 @@ export default function Hero({ data, goTo }: HeroProps) {
               {data.cta2.text}
             </a>
           )}
+          <a
+            className="btn-outline-glow"
+            href={cvUrl(data.resumeUrl)}
+            target="_blank"
+            rel="noopener noreferrer"
+            download
+            aria-label={CV_ARIA_LABEL}
+          >
+            Download CV
+          </a>
         </div>
 
         {data.meta?.length > 0 && (

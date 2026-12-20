@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig, cvUrl, CV_ARIA_LABEL } from "@/lib/site-config";
 
-export default function SiteFooter() {
+/** resumeUrl: the CV uploaded in the dashboard, when the page has it. */
+export default function SiteFooter({ resumeUrl }: { resumeUrl?: string } = {}) {
   return (
     <footer className="site-foot">
       <span>{siteConfig.fullName}</span>
@@ -12,12 +13,10 @@ export default function SiteFooter() {
       <span aria-hidden="true"> · </span>
       <Link href="/freelance">Freelance</Link>
       <span aria-hidden="true"> · </span>
-      {siteConfig.cv && (
-        <>
-          <Link href={siteConfig.cv}>CV</Link>
-          <span aria-hidden="true"> · </span>
-        </>
-      )}
+      <a href={cvUrl(resumeUrl)} target="_blank" rel="noopener noreferrer" download aria-label={CV_ARIA_LABEL}>
+        Download CV
+      </a>
+      <span aria-hidden="true"> · </span>
       <span>2026</span>
     </footer>
   );

@@ -42,7 +42,7 @@ export default function HomeClient({ initialData }: { initialData: SiteData }) {
         <Contact data={data.contact} />
       </main>
 
-      <SiteFooter />
+      <SiteFooter resumeUrl={data.home.resumeUrl} />
     </div>
   );
 }
