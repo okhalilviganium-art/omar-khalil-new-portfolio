@@ -5,8 +5,11 @@ import { getStatCards, getSkillBars } from "./statistics";
 import { getSocials } from "./social-links";
 import { getMediaByIdsAction } from "@/lib/actions/media";
 import type { Project, SiteData } from "@/types";
-import { caseStudies, caseStudySlugs } from "@/lib/case-studies";
-import { pendingContentEnabled, pendingSettings, pendingStatCards } from "@/lib/pending-content";
+import {
+  pendingContentEnabled,
+  pendingSettings,
+  pendingStatCards,
+} from "@/lib/pending-content";
 
 const HOME_KEYS = [
   "topbar_logo", "topbar_status",
@@ -27,6 +30,7 @@ const ABOUT_KEYS = [
 
 const STATS_KEYS = ["stats_label", "stats_title", "stats_note"];
 const SERVICES_KEYS = ["services_label", "services_title"];
+const CASES_KEYS = ["cases_label", "cases_title", "cases_note"];
 
 const CONTACT_KEYS = [
   "contact_label",
@@ -43,6 +47,7 @@ export async function loadSiteData(): Promise<SiteData> {
     ...ABOUT_KEYS,
     ...STATS_KEYS,
     ...SERVICES_KEYS,
+    ...CASES_KEYS,
     ...CONTACT_KEYS,
   ];
 
@@ -100,19 +105,23 @@ export async function loadSiteData(): Promise<SiteData> {
   // here. Featured projects come first; the rest of the 6 slots are filled
   // with the next published projects so the grid never ends on a lone card.
   const byOrder = (a: Project, b: Project) => a.orderIndex - b.orderIndex;
-  const pool = allProjects.filter((p) => !caseStudySlugs.has(p.slug));
+  const pool = allProjects.filter((p) => !p.caseStudy);
   const projects = [
     ...pool.filter((p) => p.featured).sort(byOrder),
     ...pool.filter((p) => !p.featured).sort(byOrder),
   ].slice(0, 6);
 
-  const caseStudyCards = caseStudies.map((c) => ({
-    slug: c.slug,
-    title: c.title,
-    kicker: c.kicker,
-    line: c.line,
-    img: allProjects.find((p) => p.slug === c.slug)?.img || "",
-  }));
+  // Case studies: projects marked "Show as case study" in the dashboard.
+  const caseStudyCards = allProjects
+    .filter((p) => p.caseStudy)
+    .sort((a, b) => a.caseStudyOrder - b.caseStudyOrder || byOrder(a, b))
+    .map((p) => ({
+      slug: p.slug,
+      title: p.caseStudyTitle || p.title,
+      kicker: p.caseStudyKicker,
+      line: p.caseStudySummary || p.shortDescription,
+      img: p.img,
+    }));
 
   let serviceCards: SiteData["services"]["cards"] = [];
   let statCards: SiteData["stats"]["cards"] = [];
@@ -197,7 +206,12 @@ export async function loadSiteData(): Promise<SiteData> {
         : [],
     },
     projects: projects,
-    caseStudies: caseStudyCards,
+    caseStudies: {
+      label: settings.cases_label || "",
+      title: settings.cases_title || "",
+      note: settings.cases_note || "",
+      cards: caseStudyCards,
+    },
     stats: {
       label: settings.stats_label || "",
       title: settings.stats_title || "",

@@ -36,7 +36,7 @@ export default function HomeClient({ initialData }: { initialData: SiteData }) {
       <main>
         <Hero data={data.home} goTo={goTo} />
         <About data={data.about} stats={data.stats} />
-        <CaseStudies cards={data.caseStudies} />
+        <CaseStudies data={data.caseStudies} />
         <Portfolio projects={data.projects} />
         <Services data={data.services} />
         <Contact data={data.contact} />

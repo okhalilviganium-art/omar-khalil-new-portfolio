@@ -47,6 +47,13 @@ export default async function ProjectEditorPage({
     orderIndex: project.orderIndex || 0,
     thumbnailMediaId: project.thumbnailMediaId || "",
     coverImageMediaId: project.coverImageMediaId || "",
+    caseStudy: project.caseStudy || false,
+    caseStudyOrder: project.caseStudyOrder || 0,
+    caseStudyTitle: project.caseStudyTitle || "",
+    caseStudyKicker: project.caseStudyKicker || "",
+    caseStudySummary: project.caseStudySummary || "",
+    caseStudySections: project.caseStudySections || [],
+    hideRole: project.hideRole || false,
   };
 
   return (

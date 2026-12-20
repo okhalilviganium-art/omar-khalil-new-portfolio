@@ -1,15 +1,16 @@
 import Link from "next/link";
-import type { CaseStudyCard } from "@/types";
+import type { CaseStudiesData } from "@/types";
 import ImageWithFallback from "@/components/ui/ImageWithFallback";
 
-export default function CaseStudies({ cards }: { cards: CaseStudyCard[] }) {
+export default function CaseStudies({ data }: { data: CaseStudiesData }) {
+  const { cards } = data;
   if (!cards.length) return null;
 
   return (
     <section className="section" id="sec-cases" aria-labelledby="cases-title">
       <div className="section-content cases-wrap">
-        <div className="section-label">Case studies</div>
-        <h2 className="section-title" id="cases-title">Three projects, in depth</h2>
+        {data.label && <div className="section-label">{data.label}</div>}
+        <h2 className="section-title" id="cases-title">{data.title || "Case studies"}</h2>
         <div className="cs-grid">
           {cards.map((c) => (
             <Link className="cs-card" href={`/work/${c.slug}`} key={c.slug}>
@@ -17,9 +18,9 @@ export default function CaseStudies({ cards }: { cards: CaseStudyCard[] }) {
                 <ImageWithFallback src={c.img || "/images/placeholder.jpg"} alt={c.title} loading="lazy" />
               </div>
               <div className="cs-body">
-                <div className="cs-kicker">{c.kicker}</div>
+                {c.kicker && <div className="cs-kicker">{c.kicker}</div>}
                 <h3 className="cs-title">{c.title}</h3>
-                <p className="cs-line">{c.line}</p>
+                {c.line && <p className="cs-line">{c.line}</p>}
                 <span className="cs-more">
                   Read the case study <i className="bi bi-arrow-right" aria-hidden="true" />
                 </span>
@@ -27,9 +28,7 @@ export default function CaseStudies({ cards }: { cards: CaseStudyCard[] }) {
             </Link>
           ))}
         </div>
-        <p className="cs-note">
-          Each case study opens with the problem, the constraints, the decisions and what shipped.
-        </p>
+        {data.note && <p className="cs-note">{data.note}</p>}
       </div>
     </section>
   );

@@ -43,6 +43,14 @@ export interface DbProject {
   client: string;
   thumbnail_media_id: string;
   cover_image_media_id: string;
+  /* Case study fields (migration 013). Optional until it has been run. */
+  case_study?: boolean | null;
+  case_study_order?: number | null;
+  case_study_title?: string | null;
+  case_study_kicker?: string | null;
+  case_study_summary?: string | null;
+  case_study_sections?: unknown;
+  hide_role?: boolean | null;
 }
 
 export interface DbCategory {

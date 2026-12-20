@@ -1,5 +1,6 @@
 import { createAdminClient } from "./admin";
 import { getMediaByIds } from "./media";
+import { withPendingCaseStudies } from "@/lib/pending-content";
 import type {
   DbProject,
   DbCategory,
@@ -92,7 +93,28 @@ function dbToProject(
     orderIndex: row.sort_order || 0,
     createdAt: row.created_at || "",
     updatedAt: row.updated_at || null,
+    caseStudy: row.case_study === true,
+    caseStudyOrder: row.case_study_order ?? 0,
+    caseStudyTitle: row.case_study_title || "",
+    caseStudyKicker: row.case_study_kicker || "",
+    caseStudySummary: row.case_study_summary || "",
+    caseStudySections: parseSections(row.case_study_sections),
+    hideRole: row.hide_role === true,
   };
+}
+
+function parseSections(raw: unknown): { heading: string; body: string }[] {
+  let v = raw;
+  if (typeof v === "string") {
+    try { v = JSON.parse(v); } catch { return []; }
+  }
+  if (!Array.isArray(v)) return [];
+  return v
+    .map((x) => ({
+      heading: String((x as { heading?: unknown })?.heading ?? "").trim(),
+      body: String((x as { body?: unknown })?.body ?? ""),
+    }))
+    .filter((x) => x.heading || x.body.trim());
 }
 
 export async function getProjectsFull(): Promise<Project[]> {
@@ -189,7 +211,7 @@ export async function getProjectsFull(): Promise<Project[]> {
     }
   }
 
-  return rows.map((row) => {
+  const projects = rows.map((row) => {
     const project = dbToProject(
       row as DbProject,
       catMap.get(row.id) || [],
@@ -220,6 +242,8 @@ export async function getProjectsFull(): Promise<Project[]> {
 
     return project;
   });
+
+  return withPendingCaseStudies(projects);
 }
 
 export async function getFeaturedProjects(limit = 6): Promise<Project[]> {

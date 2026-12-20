@@ -25,6 +25,9 @@ export default function HeroEditor({ siteSettings }: HeroEditorProps) {
     home_role: siteSettings["home_role"] || "",
     home_subtitle: siteSettings["home_subtitle"] || "",
     home_status: siteSettings["home_status"] || "",
+    home_availability: siteSettings["home_availability"] || "",
+    // Stored as "a|b|c"; edited one per line.
+    home_meta: (siteSettings["home_meta"] || "").split("|").map((m) => m.trim()).filter(Boolean).join("\n"),
     hero_cta1_text: siteSettings["hero_cta1_text"] || "",
     hero_cta1_url: siteSettings["hero_cta1_url"] || "",
     hero_cta1_style: siteSettings["hero_cta1_style"] || "primary",
@@ -48,7 +51,13 @@ export default function HeroEditor({ siteSettings }: HeroEditorProps) {
   const doSave = async () => {
     setSaving(true);
     const fd = new FormData();
-    Object.entries(values).forEach(([k, v]) => fd.append(k, String(v)));
+    Object.entries(values).forEach(([k, v]) => {
+      if (k === "home_meta") {
+        fd.append(k, String(v).split(/\r?\n/).map((m) => m.trim()).filter(Boolean).join("|"));
+      } else {
+        fd.append(k, String(v));
+      }
+    });
     const res = await updateSiteSettings(fd);
     setSaving(false);
     if (res.success) {
@@ -114,6 +123,19 @@ export default function HeroEditor({ siteSettings }: HeroEditorProps) {
         <div className="dash-field" style={{ marginTop: "1rem" }}>
           <label>Availability Status</label>
           <input value={values.home_status} onChange={(e) => setValue("home_status", e.target.value)} placeholder="e.g. Available for work" />
+          <span className="hint">Small green badge above the pre-title. Leave empty to hide.</span>
+        </div>
+
+        <div className="dash-field" style={{ marginTop: "1rem" }}>
+          <label>Availability line</label>
+          <input value={values.home_availability} onChange={(e) => setValue("home_availability", e.target.value)} placeholder="e.g. Open to product design roles, and to freelance work now." />
+          <span className="hint">One sentence under the subtitle. Leave empty to hide.</span>
+        </div>
+
+        <div className="dash-field" style={{ marginTop: "1rem" }}>
+          <label>Quick facts</label>
+          <textarea rows={4} value={values.home_meta} onChange={(e) => setValue("home_meta", e.target.value)} placeholder={"Cairo, Egypt\nArabic & English\nNext.js · React · TypeScript"} />
+          <span className="hint">One per line. Shown as a row of small items under the buttons. Leave empty to hide.</span>
         </div>
       </div>
 

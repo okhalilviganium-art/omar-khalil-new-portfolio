@@ -1,4 +1,4 @@
-import type { StatCard } from "@/types";
+import type { Project, StatCard } from "@/types";
 
 /**
  * New homepage copy, waiting to go into the database.
@@ -9,7 +9,7 @@ import type { StatCard } from "@/types";
  * reviewed without touching the live database. Production always shows
  * whatever is in the database.
  *
- * After running the SQL, this file and its two uses in load-site.ts can go.
+ * After running the SQL, this file and its uses in load-site.ts can go.
  */
 export function pendingContentEnabled(): boolean {
   return (
@@ -28,7 +28,7 @@ export const pendingSettings: Record<string, string> = {
   home_subtitle:
     "I design digital products, campaigns and motion for brands across Egypt and the Gulf, and I build the front end myself.",
   home_status: "",
-  home_availability: "Open to product design roles in Dublin, and to freelance work now.",
+  home_availability: "",
   home_meta: "Cairo, Egypt|Arabic & English|Next.js · React · TypeScript",
   hero_cta1_text: "See the work",
   hero_cta1_url: "/work",
@@ -52,6 +52,10 @@ export const pendingSettings: Record<string, string> = {
   stats_title: "",
   stats_note: "",
 
+  cases_label: "Case studies",
+  cases_title: "Three projects, in depth",
+  cases_note: "Each case study opens with the problem, the constraints, the decisions and what shipped.",
+
   contact_label: "Contact",
   contact_title: "Let's talk",
   contact_subtitle:
@@ -64,3 +68,38 @@ export const pendingStatCards: StatCard[] = [
   { number: 46, label: "Clients" },
   { number: 6, label: "Live products" },
 ];
+
+/** Case-study settings for three projects, until the SQL sets them on the projects. */
+export const pendingCaseStudies: Record<string, Partial<Project>> = {
+  "viganium-loyalty-wallet": {
+    caseStudy: true,
+    caseStudyOrder: 1,
+    caseStudyTitle: "Viganium Loyalty Wallet",
+    caseStudyKicker: "Product design · 2026",
+    caseStudySummary:
+      "A loyalty wallet for a Saudi group of companies, designed and built alone in a few days. Working Apple and Google Wallet passes, not a mockup. Live.",
+    hideRole: true,
+  },
+  "premium-portfolio-platform": {
+    caseStudy: true,
+    caseStudyOrder: 2,
+    caseStudyTitle: "Portfolio platform with a CMS",
+    caseStudyKicker: "Product design · 2026",
+    caseStudySummary:
+      "A custom portfolio for a set designer, with a Supabase CMS so she updates projects, galleries and copy without touching code. Live.",
+  },
+  "interactive-wedding-invitation": {
+    caseStudy: true,
+    caseStudyOrder: 3,
+    caseStudyTitle: "Interactive wedding invitation",
+    caseStudyKicker: "Product design · 2026",
+    caseStudySummary:
+      "A one-hand, one-page invitation that opens from a sealed envelope, with countdown, venue map and directions. Live.",
+  },
+};
+
+/** Apply the pending case-study settings when no project has been marked yet. */
+export function withPendingCaseStudies(projects: Project[]): Project[] {
+  if (!pendingContentEnabled() || projects.some((p) => p.caseStudy)) return projects;
+  return projects.map((p) => (pendingCaseStudies[p.slug] ? { ...p, ...pendingCaseStudies[p.slug] } : p));
+}

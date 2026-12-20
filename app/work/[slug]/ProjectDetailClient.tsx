@@ -3,7 +3,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import type { Project, ProjectGalleryItem } from "@/types";
-import { getCaseStudy } from "@/lib/case-studies";
 
 interface NavProject {
   slug: string | null;
@@ -171,8 +170,8 @@ export default function ProjectDetailClient({
       : project.category || "";
   const techTags = project.techStack?.length ? project.techStack.map((t) => t.name) : [];
   const hasVideo = gallery.some((g) => g.mediaType === "video");
-  const caseStudy = getCaseStudy(project.slug);
-  const showRole = Boolean(project.role) && !caseStudy?.hideRole;
+  const sections = project.caseStudySections ?? [];
+  const showRole = Boolean(project.role) && !project.hideRole;
 
   return (
     <div className="pd-page" id="main-content">
@@ -315,17 +314,21 @@ export default function ProjectDetailClient({
       </header>
 
       {/* Case study: the full story replaces the overview */}
-      {caseStudy && caseStudy.sections.length > 0 ? (
+      {sections.length > 0 ? (
         <section className="pd-section" aria-label="Case study">
           <div className="pd-section-inner">
             <h2 className="pd-section-title">Case study</h2>
             <div className="pd-narrative">
-              {caseStudy.sections.map((sec) => (
-                <div key={sec.heading}>
-                  <h3>{sec.heading}</h3>
-                  {sec.paragraphs.map((para, i) => (
-                    <p key={i}>{para}</p>
-                  ))}
+              {sections.map((sec, si) => (
+                <div key={si}>
+                  {sec.heading && <h3>{sec.heading}</h3>}
+                  {sec.body
+                    .split(/\r?\n/)
+                    .map((para) => para.trim())
+                    .filter(Boolean)
+                    .map((para, i) => (
+                      <p key={i}>{para}</p>
+                    ))}
                 </div>
               ))}
             </div>

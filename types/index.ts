@@ -60,6 +60,24 @@ export interface Project {
   orderIndex: number;
   createdAt: string;
   updatedAt: string | null;
+  /** Shown in the homepage "Case studies" section when true. */
+  caseStudy: boolean;
+  caseStudyOrder: number;
+  /** Card title on the homepage; falls back to the project title. */
+  caseStudyTitle: string;
+  /** Small line above the card title, e.g. "Product design · 2026". */
+  caseStudyKicker: string;
+  /** The one or two sentences on the homepage card. */
+  caseStudySummary: string;
+  /** The in-depth story on the project page; replaces "Overview" when filled. */
+  caseStudySections: CaseStudySection[];
+  /** Hide the Role field on the project page. */
+  hideRole: boolean;
+}
+
+export interface CaseStudySection {
+  heading: string;
+  body: string;
 }
 
 export interface ProjectCategory {
@@ -157,7 +175,12 @@ export interface SiteData {
 
   projects: Project[];
 
-  caseStudies: CaseStudyCard[];
+  caseStudies: {
+    label: string;
+    title: string;
+    note: string;
+    cards: CaseStudyCard[];
+  };
 
   stats: {
     label: string;
@@ -189,3 +212,4 @@ export type AboutData = SiteData["about"];
 export type StatsData = SiteData["stats"];
 export type ServicesData = SiteData["services"];
 export type ContactData = SiteData["contact"];
+export type CaseStudiesData = SiteData["caseStudies"];
