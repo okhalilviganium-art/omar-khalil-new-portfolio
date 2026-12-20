@@ -63,6 +63,10 @@ export default function Hero({ data, goTo }: HeroProps) {
           </p>
         )}
 
+        {data.availability && (
+          <p className="hero-availability">{data.availability}</p>
+        )}
+
         <div className="home-cta">
           {data.cta1?.text && (
             <a
@@ -97,6 +101,14 @@ export default function Hero({ data, goTo }: HeroProps) {
             </a>
           )}
         </div>
+
+        {data.meta?.length > 0 && (
+          <ul className="hero-meta" aria-label="At a glance">
+            {data.meta.map((m) => (
+              <li key={m}>{m}</li>
+            ))}
+          </ul>
+        )}
 
         {data.portrait && (
           <div className="hero-portrait">
@@ -151,11 +163,11 @@ export default function Hero({ data, goTo }: HeroProps) {
 }
 
 const SECTION_MAP: Record<string, number> = {
-  "#portfolio": 2,
   "#about": 1,
+  "#cases": 2,
+  "#portfolio": 3,
   "#services": 4,
   "#contact": 5,
-  "#stats": 3,
 };
 
 function sectionIndexFromHash(hash: string): number | null {

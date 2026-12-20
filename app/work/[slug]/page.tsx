@@ -10,10 +10,11 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const result = await getProjectBySlug(slug);
-  if (!result) return {};
+  // Unknown slug: answer with a real 404 instead of an empty page.
+  if (!result) notFound();
   const { project } = result;
 
-  const title = `${project.title} — Omar Khalil`;
+  const title = project.title;
   const description = project.shortDescription || project.fullDescription?.slice(0, 160) || "";
   const img = project.img || "";
   const url = `/work/${project.slug}`;
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     openGraph: {
-      title,
+      title: `${title} — Omar Khalil`,
       description,
       type: "article",
       url,

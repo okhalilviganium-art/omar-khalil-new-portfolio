@@ -3,6 +3,7 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import type { ContactData } from "@/types";
 import { insertMessage } from "@/lib/supabase/messages";
+import { siteConfig, whatsappUrl, phoneUrl } from "@/lib/site-config";
 
 interface ContactProps {
   data: ContactData;
@@ -23,6 +24,11 @@ export default function Contact({ data }: ContactProps) {
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     };
   }, []);
+
+  const contactEmail = (data.email || siteConfig.email).toLowerCase();
+  const wa = whatsappUrl();
+  const tel = phoneUrl();
+  const socials = data.socials;
 
   const isValidEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
@@ -79,19 +85,50 @@ export default function Contact({ data }: ContactProps) {
     <section className="section" id="sec-5" aria-label="Contact">
       <div className="section-content contact-wrap">
         <div className="section-label" id="dyn-ct-label">{data.label}</div>
-        <div className="section-title" id="dyn-ct-title">{data.title}</div>
+        <h2 className="section-title" id="dyn-ct-title">{data.title}</h2>
         <p className="contact-sub" id="dyn-ct-sub">{data.subtitle}</p>
-        <a className="contact-email" id="dyn-ct-email" href={`mailto:${data.email}`}>
-          {data.email}
+        <a className="contact-email" id="dyn-ct-email" href={`mailto:${contactEmail}`}>
+          {contactEmail}
         </a>
+        {/* LinkedIn: filled from the dashboard. Leave href empty; the dashboard sets it. The link stays hidden until href is set. */}
+        <a
+          className="contact-email contact-email--linkedin"
+          id="linkedin-link"
+          data-social="linkedin"
+          href={data.linkedin || undefined}
+          rel="me"
+        >
+          LinkedIn
+        </a>
+        <div className="contact-channels">
+          <a className="btn-glow" href={`mailto:${contactEmail}`}>
+            <i className="bi bi-envelope-fill" aria-hidden="true" /> Email me
+          </a>
+          {wa && (
+            <a className="btn-outline-glow" href={wa} target="_blank" rel="noopener noreferrer">
+              <i className="bi bi-whatsapp" aria-hidden="true" /> WhatsApp
+            </a>
+          )}
+          {tel && (
+            <a className="btn-outline-glow" href={tel} aria-label={`Call ${siteConfig.phone}`}>
+              <i className="bi bi-telephone-fill" aria-hidden="true" /> Call
+            </a>
+          )}
+          {siteConfig.cv && (
+            <a className="btn-outline-glow" href={siteConfig.cv}>
+              <i className="bi bi-file-earmark-person" aria-hidden="true" /> Download CV
+            </a>
+          )}
+        </div>
         <form className="contact-form" id="contactForm" noValidate onSubmit={handleSubmit}>
           <div className="cf-row">
             <div>
+              <label className="sr-only" htmlFor="cf-name">Your name</label>
               <input
                 className={`cf-field${errors.name ? " cf-error" : ""}`}
                 id="cf-name"
                 type="text"
-                placeholder="Your Name"
+                placeholder="Your name"
                 autoComplete="name"
                 value={name}
                 onChange={(e) => { setName(e.target.value); clearError("name"); }}
@@ -99,11 +136,12 @@ export default function Contact({ data }: ContactProps) {
               {errors.name && <div className="cf-error-msg">{errors.name}</div>}
             </div>
             <div>
+              <label className="sr-only" htmlFor="cf-email">Email address</label>
               <input
                 className={`cf-field${errors.email ? " cf-error" : ""}`}
                 id="cf-email"
                 type="email"
-                placeholder="Email Address"
+                placeholder="Email address"
                 autoComplete="email"
                 value={email}
                 onChange={(e) => { setEmail(e.target.value); clearError("email"); }}
@@ -112,10 +150,11 @@ export default function Contact({ data }: ContactProps) {
             </div>
           </div>
           <div>
+            <label className="sr-only" htmlFor="cf-msg">Message</label>
             <textarea
               className={`cf-field${errors.message ? " cf-error" : ""}`}
               id="cf-msg"
-              placeholder="Tell me about your project..."
+              placeholder="Tell me about the role or the project..."
               value={message}
               onChange={(e) => { setMessage(e.target.value); clearError("message"); }}
             />
@@ -128,7 +167,7 @@ export default function Contact({ data }: ContactProps) {
             disabled={submitting}
           >
             <span className="cf-btn-text" style={{ display: submitting ? "none" : "inline" }}>
-              Send Message &nbsp;<i className="bi bi-send-fill" />
+              Send message &nbsp;<i className="bi bi-send-fill" />
             </span>
             <span className="cf-btn-loading" style={{ display: submitting ? "inline" : "none" }}>
               <span className="cf-spinner" /> Sending...
@@ -136,14 +175,14 @@ export default function Contact({ data }: ContactProps) {
           </button>
         </form>
         <div className="socials" id="dyn-socials">
-          {data.socials.map((s, i) => (
-            <a key={i} href={s.url} className="social-btn" title={s.title}>
-              <i className={`bi ${s.icon}`} />
+          {socials.map((s, i) => (
+            <a key={i} href={s.url} className="social-btn" title={s.title} aria-label={s.title} target="_blank" rel="noopener noreferrer">
+              <i className={`bi ${s.icon}`} aria-hidden="true" />
             </a>
           ))}
         </div>
       </div>
-      {toast && <div className="site-toast show">{toast}</div>}
+      {toast && <div className="site-toast show" role="status">{toast}</div>}
     </section>
   );
 }

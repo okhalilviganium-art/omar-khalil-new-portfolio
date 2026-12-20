@@ -70,6 +70,12 @@ function dbToProject(row: DbProject): Project {
     gallery: [], links: [], techStack: [],
     orderIndex: row.sort_order || 0, createdAt: row.created_at || "",
     updatedAt: row.updated_at || null,
+    caseStudy: row.case_study === true, caseStudyOrder: row.case_study_order ?? 0,
+    caseStudyTitle: row.case_study_title || "", caseStudyKicker: row.case_study_kicker || "",
+    caseStudySummary: row.case_study_summary || "", caseStudySections: [],
+    hideRole: row.hide_role === true,
+    caseStudyDuration: row.case_study_duration || "", caseStudyShipped: row.case_study_shipped || "",
+    caseStudyTeam: row.case_study_team || "",
   };
 }
 

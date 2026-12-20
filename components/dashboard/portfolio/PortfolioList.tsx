@@ -250,6 +250,9 @@ export default function PortfolioList({ projects: initial }: Props) {
                   {p.featured && (
                     <span style={{ padding: "2px 8px", background: "rgba(108,99,255,.9)", color: "#fff", borderRadius: 4, fontSize: ".55rem", fontFamily: "'Space Mono',monospace", letterSpacing: ".06em", fontWeight: 600 }}>FEATURED</span>
                   )}
+                  {p.case_study && (
+                    <span style={{ padding: "2px 8px", background: "rgba(0,212,255,.9)", color: "#03121a", borderRadius: 4, fontSize: ".55rem", fontFamily: "'Space Mono',monospace", letterSpacing: ".06em", fontWeight: 600 }}>CASE STUDY</span>
+                  )}
                 </div>
               </div>
 

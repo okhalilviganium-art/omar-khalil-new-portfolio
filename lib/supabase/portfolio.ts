@@ -1,5 +1,6 @@
 import { createAdminClient } from "./admin";
 import { getMediaByIds } from "./media";
+import { withPendingCaseStudies } from "@/lib/pending-content";
 import type {
   DbProject,
   DbCategory,
@@ -92,7 +93,31 @@ function dbToProject(
     orderIndex: row.sort_order || 0,
     createdAt: row.created_at || "",
     updatedAt: row.updated_at || null,
+    caseStudy: row.case_study === true,
+    caseStudyOrder: row.case_study_order ?? 0,
+    caseStudyTitle: row.case_study_title || "",
+    caseStudyKicker: row.case_study_kicker || "",
+    caseStudySummary: row.case_study_summary || "",
+    caseStudySections: parseSections(row.case_study_sections),
+    hideRole: row.hide_role === true,
+    caseStudyDuration: row.case_study_duration || "",
+    caseStudyShipped: row.case_study_shipped || "",
+    caseStudyTeam: row.case_study_team || "",
   };
+}
+
+function parseSections(raw: unknown): { heading: string; body: string }[] {
+  let v = raw;
+  if (typeof v === "string") {
+    try { v = JSON.parse(v); } catch { return []; }
+  }
+  if (!Array.isArray(v)) return [];
+  return v
+    .map((x) => ({
+      heading: String((x as { heading?: unknown })?.heading ?? "").trim(),
+      body: String((x as { body?: unknown })?.body ?? ""),
+    }))
+    .filter((x) => x.heading || x.body.trim());
 }
 
 export async function getProjectsFull(): Promise<Project[]> {
@@ -189,7 +214,7 @@ export async function getProjectsFull(): Promise<Project[]> {
     }
   }
 
-  return rows.map((row) => {
+  const projects = rows.map((row) => {
     const project = dbToProject(
       row as DbProject,
       catMap.get(row.id) || [],
@@ -220,6 +245,8 @@ export async function getProjectsFull(): Promise<Project[]> {
 
     return project;
   });
+
+  return withPendingCaseStudies(projects);
 }
 
 export async function getFeaturedProjects(limit = 6): Promise<Project[]> {
@@ -369,9 +396,17 @@ export async function ensureCategory(name: string): Promise<string> {
     .eq("slug", slug)
     .single();
   if (existing) return existing.id;
+  // sort_order has no default in the live database: put new entries last.
+  const { data: last } = await s
+    .from("portfolio_categories")
+    .select("sort_order")
+    .order("sort_order", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const sort_order = ((last as { sort_order?: number } | null)?.sort_order ?? 0) + 1;
   const { data } = await s
     .from("portfolio_categories")
-    .insert({ name, slug })
+    .insert({ name, slug, sort_order })
     .select("id")
     .single();
   return data?.id || "";
@@ -386,9 +421,17 @@ export async function ensureTechTag(name: string): Promise<string> {
     .eq("slug", slug)
     .single();
   if (existing) return existing.id;
+  // sort_order has no default in the live database: put new entries last.
+  const { data: last } = await s
+    .from("portfolio_tech_tags")
+    .select("sort_order")
+    .order("sort_order", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const sort_order = ((last as { sort_order?: number } | null)?.sort_order ?? 0) + 1;
   const { data } = await s
     .from("portfolio_tech_tags")
-    .insert({ name, slug })
+    .insert({ name, slug, sort_order })
     .select("id")
     .single();
   return data?.id || "";

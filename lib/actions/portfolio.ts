@@ -23,10 +23,45 @@ import {
 } from "@/lib/supabase/portfolio";
 import type { DbProject } from "@/types/supabase";
 
+
+/** Case study fields from the editor form; only the ones that were sent. */
+function caseStudyFields(formData: FormData): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  const bool = (k: string) => {
+    const v = formData.get(k);
+    if (v !== null) out[k] = v === "true";
+  };
+  const str = (k: string) => {
+    const v = formData.get(k);
+    if (v !== null) out[k] = (v as string).trim();
+  };
+  bool("case_study");
+  bool("hide_role");
+  str("case_study_title");
+  str("case_study_kicker");
+  str("case_study_summary");
+  str("case_study_duration");
+  str("case_study_shipped");
+  str("case_study_team");
+  const order = formData.get("case_study_order");
+  if (order !== null) out.case_study_order = parseInt(order as string, 10) || 0;
+  const sections = formData.get("case_study_sections");
+  if (sections !== null) {
+    try {
+      const parsed = JSON.parse(sections as string);
+      out.case_study_sections = Array.isArray(parsed) ? parsed : [];
+    } catch {
+      out.case_study_sections = [];
+    }
+  }
+  return out;
+}
+
 function revalidatePortfolio() {
   revalidatePath("/dashboard/portfolio");
   revalidatePath("/dashboard");
   revalidatePath("/");
+  revalidatePath("/work", "layout");
   revalidateTag("projects", "max");
 }
 
@@ -121,6 +156,7 @@ export async function createProject(formData: FormData) {
     sort_order: count || 0,
     thumbnail_media_id: (formData.get("thumbnail_media_id") as string) || "",
     cover_image_media_id: (formData.get("cover_image_media_id") as string) || "",
+    ...caseStudyFields(formData),
   };
 
   const result = await createDbProject(row);
@@ -192,6 +228,8 @@ export async function updateProject(id: string, formData: FormData) {
 
   const sortVal = formData.get("sort_order");
   if (sortVal !== null) updates.sort_order = parseInt(sortVal as string, 10) || 0;
+
+  Object.assign(updates, caseStudyFields(formData));
 
   if (Object.keys(updates).length > 0) {
     const result = await updateDbProject(id, updates);

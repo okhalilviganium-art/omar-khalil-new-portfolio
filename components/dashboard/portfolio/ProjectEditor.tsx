@@ -37,15 +37,29 @@ interface Props {
     orderIndex: number;
     thumbnailMediaId: string;
     coverImageMediaId: string;
+    caseStudy: boolean;
+    caseStudyOrder: number;
+    caseStudyTitle: string;
+    caseStudyKicker: string;
+    caseStudySummary: string;
+    caseStudySections: { heading: string; body: string }[];
+    hideRole: boolean;
+    caseStudyDuration: string;
+    caseStudyShipped: string;
+    caseStudyTeam: string;
   };
   allCategories: DbCategory[];
   allTechTags: DbTechTag[];
 }
 
-type Tab = "general" | "media" | "categories" | "techstack" | "links" | "publishing";
+type Tab = "general" | "casestudy" | "media" | "categories" | "techstack" | "links" | "publishing";
+
+/** The headings a full case study uses, in order. "Add the standard sections" fills these in. */
+const STANDARD_SECTIONS = ["Problem", "Constraints", "Decisions and trade-offs", "What shipped", "Outcome"];
 
 const TABS: { key: Tab; label: string; icon: string }[] = [
   { key: "general", label: "General", icon: "bi-pencil" },
+  { key: "casestudy", label: "Case Study", icon: "bi-journal-richtext" },
   { key: "media", label: "Media", icon: "bi-image" },
   { key: "categories", label: "Categories", icon: "bi-tags" },
   { key: "techstack", label: "Tech Stack", icon: "bi-cpu" },
@@ -76,6 +90,16 @@ export default function ProjectEditor({ project, allCategories, allTechTags }: P
     orderIndex: project.orderIndex,
     thumbnailMediaId: project.thumbnailMediaId,
     coverImageMediaId: project.coverImageMediaId,
+    caseStudy: project.caseStudy,
+    caseStudyOrder: project.caseStudyOrder,
+    caseStudyTitle: project.caseStudyTitle,
+    caseStudyKicker: project.caseStudyKicker,
+    caseStudySummary: project.caseStudySummary,
+    caseStudySections: project.caseStudySections as { heading: string; body: string }[],
+    hideRole: project.hideRole,
+    caseStudyDuration: project.caseStudyDuration,
+    caseStudyShipped: project.caseStudyShipped,
+    caseStudyTeam: project.caseStudyTeam,
     selectedCatIds: project.categories.map((c) => c.id) as string[],
     selectedTagIds: project.techStack.map((t) => t.id) as string[],
   };
@@ -129,6 +153,18 @@ export default function ProjectEditor({ project, allCategories, allTechTags }: P
     fd.append("sort_order", String(values.orderIndex));
     fd.append("thumbnail_media_id", values.thumbnailMediaId);
     fd.append("cover_image_media_id", values.coverImageMediaId);
+    fd.append("case_study", String(values.caseStudy));
+    fd.append("case_study_order", String(values.caseStudyOrder));
+    fd.append("case_study_title", values.caseStudyTitle);
+    fd.append("case_study_kicker", values.caseStudyKicker);
+    fd.append("case_study_summary", values.caseStudySummary);
+    fd.append("case_study_sections", JSON.stringify(
+      values.caseStudySections.filter((sec) => sec.heading.trim() || sec.body.trim())
+    ));
+    fd.append("hide_role", String(values.hideRole));
+    fd.append("case_study_duration", values.caseStudyDuration);
+    fd.append("case_study_shipped", values.caseStudyShipped);
+    fd.append("case_study_team", values.caseStudyTeam);
     fd.append("category_ids", JSON.stringify(selectedCatIds));
     fd.append("tech_tag_ids", JSON.stringify(selectedTagIds));
     fd.append("gallery", JSON.stringify(gallery.map((g, i) => ({
@@ -262,6 +298,26 @@ export default function ProjectEditor({ project, allCategories, allTechTags }: P
     setValue("slug", slug);
   };
 
+  const sections = values.caseStudySections;
+  const setSections = (next: { heading: string; body: string }[]) => setValue("caseStudySections", next);
+  const updateSection = (idx: number, field: "heading" | "body", value: string) =>
+    setSections(sections.map((sec, i) => (i === idx ? { ...sec, [field]: value } : sec)));
+  const moveSection = (idx: number, dir: -1 | 1) => {
+    const to = idx + dir;
+    if (to < 0 || to >= sections.length) return;
+    const arr = [...sections];
+    const [item] = arr.splice(idx, 1);
+    arr.splice(to, 0, item);
+    setSections(arr);
+  };
+  const addStandardSections = () => {
+    const have = new Set(sections.map((sec) => sec.heading.trim().toLowerCase()));
+    setSections([
+      ...sections,
+      ...STANDARD_SECTIONS.filter((h) => !have.has(h.toLowerCase())).map((h) => ({ heading: h, body: "" })),
+    ]);
+  };
+
   return (
     <div className="dash-content" style={{ padding: "2rem" }}>
       <UnsavedChangesPrompt show={showPrompt} onConfirm={handleConfirm} onCancel={handleCancel} />
@@ -352,6 +408,10 @@ export default function ProjectEditor({ project, allCategories, allTechTags }: P
             <div className="dash-field">
               <label>Role</label>
               <input value={values.role} onChange={(e) => setValue("role", e.target.value)} placeholder="Your role" />
+              <label style={{ display: "flex", alignItems: "center", gap: ".5rem", marginTop: ".5rem", cursor: "pointer", fontSize: ".75rem" }}>
+                <input type="checkbox" checked={values.hideRole} onChange={(e) => setValue("hideRole", e.target.checked)} style={{ width: "auto" }} />
+                Hide the role on the project page
+              </label>
             </div>
           </div>
           <div className="dash-field" style={{ marginTop: "1rem" }}>
@@ -361,6 +421,117 @@ export default function ProjectEditor({ project, allCategories, allTechTags }: P
           <div className="dash-field" style={{ marginTop: "1rem" }}>
             <label>Full Description</label>
             <textarea rows={8} value={values.fullDescription} onChange={(e) => setValue("fullDescription", e.target.value)} placeholder="Detailed project description..." style={{ resize: "vertical" }} />
+          </div>
+        </div>
+      )}
+
+      {/* TAB: Case study */}
+      {activeTab === "casestudy" && (
+        <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
+          <div className="dash-section" style={{ marginBottom: 0 }}>
+            <div className="dash-section-title">Homepage card</div>
+            <label style={{ display: "flex", alignItems: "center", gap: ".6rem", marginTop: "1rem", cursor: "pointer" }}>
+              <input type="checkbox" checked={values.caseStudy} onChange={(e) => setValue("caseStudy", e.target.checked)} style={{ width: "auto" }} />
+              <span>Show this project in the homepage &quot;Case studies&quot; section</span>
+            </label>
+            <div style={{ fontSize: ".72rem", color: "var(--text-muted)", marginTop: ".4rem" }}>
+              Case studies get their own section and are left out of the Selected Work grid.
+            </div>
+            <div className="dash-grid dash-grid-2" style={{ marginTop: "1rem", opacity: values.caseStudy ? 1 : .55 }}>
+              <div className="dash-field">
+                <label>Card title</label>
+                <input value={values.caseStudyTitle} onChange={(e) => setValue("caseStudyTitle", e.target.value)} placeholder={values.title || "Uses the project title when empty"} />
+              </div>
+              <div className="dash-field">
+                <label>Position (1 = first)</label>
+                <input type="number" min={0} value={values.caseStudyOrder} onChange={(e) => setValue("caseStudyOrder", parseInt(e.target.value, 10) || 0)} />
+              </div>
+              <div className="dash-field" style={{ gridColumn: "1 / -1" }}>
+                <label>Small line above the title</label>
+                <input value={values.caseStudyKicker} onChange={(e) => setValue("caseStudyKicker", e.target.value)} placeholder="Product design · 2026" />
+              </div>
+              <div className="dash-field" style={{ gridColumn: "1 / -1" }}>
+                <label>Card text</label>
+                <textarea rows={3} value={values.caseStudySummary} onChange={(e) => setValue("caseStudySummary", e.target.value)} placeholder="One or two sentences: what it is and what shipped." style={{ resize: "vertical" }} />
+              </div>
+            </div>
+          </div>
+
+          <div className="dash-section" style={{ marginBottom: 0 }}>
+            <div className="dash-section-title">Meta box on the project page</div>
+            <div style={{ fontSize: ".72rem", color: "var(--text-muted)", marginTop: ".5rem" }}>
+              For case studies the box under the title shows Role, Duration, Shipped and Team. Role is the Role field on the General tab.
+            </div>
+            <div className="dash-grid dash-grid-2" style={{ marginTop: "1rem" }}>
+              <div className="dash-field">
+                <label>Role</label>
+                <input value={values.role} onChange={(e) => setValue("role", e.target.value)} placeholder="Product design and build" />
+              </div>
+              <div className="dash-field">
+                <label>Duration</label>
+                <input value={values.caseStudyDuration} onChange={(e) => setValue("caseStudyDuration", e.target.value)} placeholder="A few days" />
+              </div>
+              <div className="dash-field">
+                <label>Shipped</label>
+                <input value={values.caseStudyShipped} onChange={(e) => setValue("caseStudyShipped", e.target.value)} placeholder="Apple Wallet and Google Wallet passes" />
+              </div>
+              <div className="dash-field">
+                <label>Team</label>
+                <input value={values.caseStudyTeam} onChange={(e) => setValue("caseStudyTeam", e.target.value)} placeholder="Solo" />
+              </div>
+            </div>
+          </div>
+
+          <div className="dash-section" style={{ marginBottom: 0 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".75rem", flexWrap: "wrap" }}>
+              <div className="dash-section-title" style={{ margin: 0, border: 0, padding: 0 }}>
+                In-depth story ({sections.length} {sections.length === 1 ? "section" : "sections"})
+              </div>
+              <div style={{ display: "flex", gap: ".5rem", flexWrap: "wrap" }}>
+                <button type="button" className="dash-btn dash-btn-sm" onClick={addStandardSections}>
+                  <i className="bi bi-list-check" /> Add the standard sections
+                </button>
+                <button type="button" className="dash-btn dash-btn-sm dash-btn-add" onClick={() => setSections([...sections, { heading: "", body: "" }])}>
+                  <i className="bi bi-plus-lg" /> Add section
+                </button>
+              </div>
+            </div>
+            <div style={{ fontSize: ".72rem", color: "var(--text-muted)", marginTop: ".5rem" }}>
+              When this has text, each section replaces the single &quot;Overview&quot; on the project page. One paragraph per line. Start lines with &quot;1. &quot; for a numbered list or &quot;- &quot; for bullets.
+            </div>
+
+            {sections.length === 0 && (
+              <div style={{ padding: "1.5rem", marginTop: "1rem", border: "1px dashed var(--border)", borderRadius: 8, textAlign: "center", color: "var(--text-muted)", fontSize: ".8rem" }}>
+                No sections yet. The project page shows the Full Description as its Overview.
+              </div>
+            )}
+
+            <div style={{ display: "flex", flexDirection: "column", gap: "1rem", marginTop: "1rem" }}>
+              {sections.map((sec, idx) => (
+                <div key={idx} className="dash-field" style={{ border: "1px solid var(--border)", borderRadius: 8, padding: "1rem" }}>
+                  <div style={{ display: "flex", gap: ".5rem", alignItems: "center" }}>
+                    <input
+                      value={sec.heading}
+                      onChange={(e) => updateSection(idx, "heading", e.target.value)}
+                      placeholder="Heading, e.g. Problem"
+                      aria-label={`Section ${idx + 1} heading`}
+                      style={{ flex: 1 }}
+                    />
+                    <button type="button" className="dash-btn dash-btn-sm" onClick={() => moveSection(idx, -1)} disabled={idx === 0} aria-label="Move up"><i className="bi bi-arrow-up" /></button>
+                    <button type="button" className="dash-btn dash-btn-sm" onClick={() => moveSection(idx, 1)} disabled={idx === sections.length - 1} aria-label="Move down"><i className="bi bi-arrow-down" /></button>
+                    <button type="button" className="dash-btn dash-btn-sm" onClick={() => setSections(sections.filter((_, i) => i !== idx))} aria-label="Remove section"><i className="bi bi-trash" /></button>
+                  </div>
+                  <textarea
+                    rows={5}
+                    value={sec.body}
+                    onChange={(e) => updateSection(idx, "body", e.target.value)}
+                    placeholder="Write this part of the story..."
+                    aria-label={`Section ${idx + 1} text`}
+                    style={{ width: "100%", marginTop: ".6rem", resize: "vertical" }}
+                  />
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       )}
@@ -392,6 +563,10 @@ export default function ProjectEditor({ project, allCategories, allTechTags }: P
                   style={{ display: "none" }}
                   onChange={(e) => handleGalleryUpload(e.target.files)}
                 />
+                <button className="dash-btn dash-btn-sm" type="button" title="A text card, e.g. a sample pass. One line of text per line."
+                  onClick={() => setGallery((prev) => [{ id: crypto.randomUUID(), mediaType: "card", mediaId: "", url: "Line one\nLine two\nLine three", caption: "", thumbnailUrl: "", orderIndex: 0 }, ...prev])}>
+                  <i className="bi bi-card-text" /> Add text card
+                </button>
                 <button className="dash-btn dash-btn-sm dash-btn-add" onClick={() => galleryRef.current?.click()} disabled={uploadingGallery}>
                   <i className="bi bi-plus-lg" /> {uploadingGallery ? "Uploading..." : "Add Media"}
                 </button>
@@ -431,7 +606,14 @@ export default function ProjectEditor({ project, allCategories, allTechTags }: P
                   }}
                 >
                   <div style={{ position: "relative", paddingBottom: "65%", background: "#060c18" }}>
-                    {item.mediaType === "video" ? (
+                    {item.mediaType === "card" ? (
+                      <textarea
+                        value={item.url}
+                        onChange={(e) => setGallery((prev) => prev.map((g, i) => (i === idx ? { ...g, url: e.target.value } : g)))}
+                        aria-label="Card lines, one per line"
+                        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", padding: "2rem .75rem .75rem", background: "#0a0d16", color: "var(--text)", border: 0, resize: "none", fontFamily: "'Space Mono',monospace", fontSize: ".7rem", lineHeight: 1.6 }}
+                      />
+                    ) : item.mediaType === "video" ? (
                       <>
                         <video src={item.url} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} muted preload="metadata" />
                         <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0,0,0,.3)" }}>
@@ -448,8 +630,8 @@ export default function ProjectEditor({ project, allCategories, allTechTags }: P
                       style={{ position: "absolute", top: 4, right: 4, width: 22, height: 22, borderRadius: "50%", background: "rgba(0,0,0,.7)", color: "#fff", border: "none", cursor: "pointer", fontSize: ".6rem", display: "flex", alignItems: "center", justifyContent: "center" }}>
                       <i className="bi bi-trash" />
                     </button>
-                    <span style={{ position: "absolute", top: 4, left: 4, padding: "2px 6px", background: item.mediaType === "video" ? "rgba(0,212,255,.9)" : "rgba(108,99,255,.9)", borderRadius: 3, fontFamily: "'Space Mono',monospace", fontSize: ".5rem", color: "#fff", textTransform: "uppercase", display: "flex", alignItems: "center", gap: "3px" }}>
-                      {item.mediaType === "video" ? <><i className="bi bi-play-circle" /> Video</> : <><i className="bi bi-image" /> Image</>}
+                    <span style={{ position: "absolute", top: 4, left: 4, padding: "2px 6px", background: item.mediaType === "video" ? "rgba(0,212,255,.9)" : item.mediaType === "card" ? "rgba(255,183,77,.95)" : "rgba(108,99,255,.9)", borderRadius: 3, fontFamily: "'Space Mono',monospace", fontSize: ".5rem", color: "#fff", textTransform: "uppercase", display: "flex", alignItems: "center", gap: "3px" }}>
+                      {item.mediaType === "video" ? <><i className="bi bi-play-circle" /> Video</> : item.mediaType === "card" ? <><i className="bi bi-card-text" /> Text card</> : <><i className="bi bi-image" /> Image</>}
                     </span>
                     <div style={{ position: "absolute", bottom: 4, left: 4, right: 4, display: "flex", gap: ".25rem" }}>
                       {idx > 0 && (

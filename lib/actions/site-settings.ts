@@ -10,6 +10,7 @@ import type { DbSiteSetting } from "@/types/supabase";
 const ALL_KEYS = [
   "topbar_logo", "topbar_status",
   "home_pre", "home_name", "home_role", "home_subtitle", "home_status",
+  "home_availability", "home_meta",
   "hero_image", "hero_bg", "resume_url",
   "hero_image_media_id", "hero_bg_media_id", "resume_url_media_id",
   "hero_cta1_text", "hero_cta1_url", "hero_cta1_style",
@@ -17,8 +18,9 @@ const ALL_KEYS = [
   "hero_social_linkedin", "hero_social_behance", "hero_social_github",
   "hero_social_instagram", "hero_social_x",
   "about_image", "about_image_media_id", "about_experience", "about_label", "about_title", "about_description", "about_skills", "about_tools",
-  "stats_label", "stats_title",
+  "stats_label", "stats_title", "stats_note",
   "services_label", "services_title",
+  "cases_label", "cases_title", "cases_note",
   "contact_label", "contact_title", "contact_subtitle", "contact_email",
 ];
 
@@ -56,6 +58,7 @@ export async function updateSiteSettings(formData: FormData) {
   revalidatePath("/dashboard/settings");
   revalidatePath("/dashboard/hero");
   revalidatePath("/dashboard/about");
+  revalidatePath("/dashboard/portfolio");
   revalidatePath("/dashboard");
   revalidatePath("/");
   revalidateTag("site-settings", "max");

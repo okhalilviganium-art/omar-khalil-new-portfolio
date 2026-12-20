@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { Bebas_Neue, Outfit, Space_Mono } from "next/font/google";
 import { SITE_URL } from "@/lib/site-url";
+import { siteConfig } from "@/lib/site-config";
+
+const TITLE = `${siteConfig.name} — ${siteConfig.jobTitle}`;
+const DESCRIPTION =
+  "Product and motion designer in Cairo. Digital products, campaigns and motion for brands across Egypt and the Gulf, with the front end built in Next.js, React and TypeScript.";
 import "./globals.css";
 
 const bebasNeue = Bebas_Neue({
@@ -28,20 +33,20 @@ const ogImageUrl = new URL("/img/og-image.jpg", SITE_URL).toString();
 
 export const metadata: Metadata = {
   title: {
-    default: "Omar Khalil — Multimedia Designer",
+    default: TITLE,
     template: "%s — Omar Khalil",
   },
   description:
-    "Creative Multi Media Designer focused on graphic design, video editing, multimedia production, AI visuals, and 3D workflows.",
+    DESCRIPTION,
   metadataBase: new URL(SITE_URL),
   openGraph: {
     type: "website",
     locale: "en_US",
     siteName: "Omar Khalil",
     url: SITE_URL,
-    title: "Omar Khalil — Multimedia Designer",
+    title: TITLE,
     description:
-      "Creative Multi Media Designer focused on graphic design, video editing, multimedia production, AI visuals, and 3D workflows.",
+      DESCRIPTION,
     images: [
       {
         url: ogImageUrl,
@@ -53,9 +58,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Omar Khalil — Multimedia Designer",
+    title: TITLE,
     description:
-      "Creative Multi Media Designer focused on graphic design, video editing, multimedia production, AI visuals, and 3D workflows.",
+      DESCRIPTION,
     images: [ogImageUrl],
   },
   robots: {
@@ -71,11 +76,13 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Omar Khalil",
-  jobTitle: "Multimedia Designer",
+  jobTitle: siteConfig.jobTitle,
   description:
-    "Creative Multi Media Designer focused on graphic design, video editing, multimedia production, AI visuals, and 3D workflows.",
+    DESCRIPTION,
   url: SITE_URL,
   sameAs: [],
+  email: `mailto:${siteConfig.email}`,
+  address: { "@type": "PostalAddress", addressLocality: "Cairo", addressCountry: "EG" },
 };
 
 export default function RootLayout({
@@ -90,6 +97,7 @@ export default function RootLayout({
         <link href="/font/bootstrap-icons.css" rel="stylesheet" />
         <link href="/css/all.min.css" rel="stylesheet" />
         <link href="/css/style.css" rel="stylesheet" />
+        <link href="/css/fixes.css" rel="stylesheet" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
