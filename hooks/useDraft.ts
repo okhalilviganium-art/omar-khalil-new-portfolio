@@ -16,7 +16,8 @@ export function useDraft<T extends Record<string, unknown>>(
   const [isStale, setIsStale] = useState(false);
 
   const storedHashRef = useRef(hashValues(defaults));
-  const prevSerializedRef = useRef("");
+  // Start from the published values, so opening an editor writes no draft.
+  const prevSerializedRef = useRef(JSON.stringify(defaults));
   const lastSyncedHashRef = useRef(hashValues(defaults));
   const defaultsRef = useRef(defaults);
 
@@ -32,16 +33,28 @@ export function useDraft<T extends Record<string, unknown>>(
       const stored = localStorage.getItem(draftKey);
       if (stored) {
         const parsed = JSON.parse(stored);
+        // Drafts are saved as { v: 2, values }. Older drafts were written on
+        // every visit, edited or not, so they hold stale copies of the
+        // published content: drop them instead of masking the live data.
+        if (!parsed || parsed.v !== 2 || typeof parsed.values !== "object") {
+          localStorage.removeItem(draftKey);
+          return;
+        }
         const filtered: Record<string, unknown> = {};
         const defaultKeys = Object.keys(defaults);
         for (const k of defaultKeys) {
-          if (k in parsed) {
-            filtered[k] = parsed[k];
+          if (k in parsed.values) {
+            filtered[k] = parsed.values[k];
           }
         }
         const merged = { ...defaults, ...filtered } as T;
         const h = hashValues(merged);
         const s = JSON.stringify(merged);
+        if (s === JSON.stringify(defaults)) {
+          // Nothing differs from what is published: no draft.
+          localStorage.removeItem(draftKey);
+          return;
+        }
         requestAnimationFrame(() => {
           setValues(merged);
           setHasDraft(true);
@@ -60,8 +73,14 @@ export function useDraft<T extends Record<string, unknown>>(
     const serialized = JSON.stringify(values);
     if (serialized === prevSerializedRef.current) return;
     try {
-      localStorage.setItem(draftKey, serialized);
-      requestAnimationFrame(() => setHasDraft(true));
+      if (serialized === JSON.stringify(defaultsRef.current)) {
+        // Back to the published values: nothing to keep.
+        localStorage.removeItem(draftKey);
+        requestAnimationFrame(() => setHasDraft(false));
+      } else {
+        localStorage.setItem(draftKey, JSON.stringify({ v: 2, values }));
+        requestAnimationFrame(() => setHasDraft(true));
+      }
     } catch {
       // storage full — silently ignore
     }
@@ -95,7 +114,7 @@ export function useDraft<T extends Record<string, unknown>>(
     const fresh = defaultsRef.current;
     requestAnimationFrame(() => {
       setValues(fresh);
-      prevSerializedRef.current = "";
+      prevSerializedRef.current = JSON.stringify(fresh);
       lastSyncedHashRef.current = dh;
     });
   }, [dh, hasDraft]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -131,10 +150,15 @@ export function useDraft<T extends Record<string, unknown>>(
 
   const reset = useCallback((fresh: T) => {
     setValues(fresh);
-    prevSerializedRef.current = "";
+    prevSerializedRef.current = JSON.stringify(fresh);
+    try {
+      localStorage.removeItem(draftKey);
+    } catch {
+      // ignore
+    }
     setHasDraft(false);
     setIsStale(false);
-  }, []);
+  }, [draftKey]);
 
   return {
     values,

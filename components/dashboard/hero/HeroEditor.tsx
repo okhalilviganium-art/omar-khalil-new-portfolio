@@ -101,7 +101,7 @@ export default function HeroEditor({ siteSettings }: HeroEditorProps) {
 
         <div className="dash-field" style={{ marginTop: "1rem" }}>
           <label>Pre-title</label>
-          <input value={values.home_pre} onChange={(e) => setValue("home_pre", e.target.value)} placeholder="e.g. MULTIMEDIA DESIGNER" />
+          <input value={values.home_pre} onChange={(e) => setValue("home_pre", e.target.value)} placeholder="e.g. SENIOR PRODUCT DESIGNER · CAIRO" />
         </div>
 
         <div className="dash-field" style={{ marginTop: "1rem" }}>
@@ -171,7 +171,7 @@ export default function HeroEditor({ siteSettings }: HeroEditorProps) {
         <div className="dash-grid dash-grid-3" style={{ marginTop: "1rem" }}>
           <div className="dash-field">
             <label>Button 1 — Text</label>
-            <input value={values.hero_cta1_text} onChange={(e) => setValue("hero_cta1_text", e.target.value)} placeholder="e.g. Explore My Work" />
+            <input value={values.hero_cta1_text} onChange={(e) => setValue("hero_cta1_text", e.target.value)} placeholder="e.g. See the work" />
           </div>
           <div className="dash-field">
             <label>Button 1 — URL</label>
@@ -269,18 +269,26 @@ export default function HeroEditor({ siteSettings }: HeroEditorProps) {
   );
 }
 
+/**
+ * Mirrors components/sections/Hero.tsx: the same fields, in the same order,
+ * and nothing that the live hero would not show. Empty fields stay hidden
+ * here too, so the preview never shows placeholder text or a stock photo.
+ */
 function HeroPreview({ settings }: { settings: Record<string, string> }) {
-  const pre = settings["home_pre"] || "MULTIMEDIA DESIGNER";
-  const name = settings["home_name"] || "Omar Khalil";
+  const pre = settings["home_pre"] || "";
+  const name = settings["home_name"] || "";
   const role = settings["home_role"] || "";
   const subtitle = settings["home_subtitle"] || "";
   const status = settings["home_status"] || "";
-  const portrait = settings["hero_image"] || "/img/me.jpg";
+  const availability = settings["home_availability"] || "";
+  const meta = (settings["home_meta"] || "").split(/\r?\n|\|/).map((m) => m.trim()).filter(Boolean);
+  const portrait = settings["hero_image"] || "";
   const bg = settings["hero_bg"] || "";
-  const cta1Text = settings["hero_cta1_text"] || "Explore My Work";
-  const cta1Style = settings["hero_cta1_style"] || "primary";
-  const cta2Text = settings["hero_cta2_text"] || "Get In Touch";
-  const cta2Style = settings["hero_cta2_style"] || "outline";
+  const ctas = [
+    { text: settings["hero_cta1_text"] || "", style: settings["hero_cta1_style"] || "primary" },
+    { text: settings["hero_cta2_text"] || "", style: settings["hero_cta2_style"] || "outline" },
+  ].filter((c) => c.text);
+  const mono = "'Space Mono', monospace";
 
   return (
     <div
@@ -295,6 +303,7 @@ function HeroPreview({ settings }: { settings: Record<string, string> }) {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
+        textAlign: "center",
       }}
     >
       {bg && (
@@ -311,138 +320,90 @@ function HeroPreview({ settings }: { settings: Record<string, string> }) {
         />
       )}
 
-      <div
-        style={{
-          position: "relative",
-          zIndex: 1,
-          display: "flex",
-          alignItems: "center",
-          gap: "2.5rem",
-          maxWidth: 700,
-          width: "100%",
-        }}
-      >
-        {portrait && (
-          <img
-            src={portrait}
-            alt=""
-            style={{
-              width: 120,
-              height: 120,
-              borderRadius: "50%",
-              objectFit: "cover",
-              border: "2px solid var(--border)",
-              flexShrink: 0,
-            }}
-          />
+      <div style={{ position: "relative", zIndex: 1, maxWidth: 640, width: "100%" }}>
+        {status && (
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 6, fontFamily: mono, fontSize: ".6rem", letterSpacing: ".15em", color: "#2dffb3", textTransform: "uppercase", marginBottom: ".5rem" }}>
+            <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#2dffb3", animation: "pulse 2s infinite" }} />
+            {status}
+          </div>
         )}
 
-        <div style={{ flex: 1, minWidth: 0 }}>
-          {status && (
-            <div
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 6,
-                fontFamily: "'Space Mono', monospace",
-                fontSize: ".6rem",
-                letterSpacing: ".15em",
-                color: "#2dffb3",
-                textTransform: "uppercase",
-                marginBottom: ".5rem",
-              }}
-            >
-              <span
-                style={{
-                  width: 6,
-                  height: 6,
-                  borderRadius: "50%",
-                  background: "#2dffb3",
-                  animation: "pulse 2s infinite",
-                }}
-              />
-              {status}
-            </div>
-          )}
-
-          <div
-            style={{
-              fontFamily: "'Space Mono', monospace",
-              fontSize: ".6rem",
-              letterSpacing: ".3em",
-              color: "var(--accent2)",
-              textTransform: "uppercase",
-              marginBottom: ".25rem",
-            }}
-          >
+        {pre && (
+          <div style={{ fontFamily: mono, fontSize: ".6rem", letterSpacing: ".3em", color: "var(--accent2)", textTransform: "uppercase", marginBottom: ".4rem" }}>
             {pre}
           </div>
+        )}
 
+        {name && (
           <h2
             style={{
               fontFamily: "'Bebas Neue', sans-serif",
               fontSize: "clamp(2rem, 5vw, 3.5rem)",
-              lineHeight: .92,
+              lineHeight: 0.92,
               background: "linear-gradient(135deg, #fff 0%, var(--accent) 50%, var(--accent2) 100%)",
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
-              margin: "0 0 .3rem",
+              margin: "0 0 .6rem",
             }}
           >
             {name}
           </h2>
+        )}
 
-          <p
-            style={{
-              fontSize: ".8rem",
-              color: "var(--text-muted)",
-              fontWeight: 300,
-              marginBottom: ".3rem",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-            }}
-            dangerouslySetInnerHTML={{ __html: role || "Headline goes here" }}
-          />
+        {role && (
+          <p style={{ fontSize: ".85rem", color: "var(--text)", marginBottom: ".5rem", lineHeight: 1.5 }} dangerouslySetInnerHTML={{ __html: role }} />
+        )}
 
-          {subtitle && (
-            <p style={{ fontSize: ".7rem", color: "var(--text-muted)", marginBottom: ".75rem", opacity: 0.7 }}>
-              {subtitle}
-            </p>
-          )}
+        {subtitle && (
+          <p style={{ fontSize: ".72rem", color: "var(--text-muted)", marginBottom: ".75rem", lineHeight: 1.6 }}>{subtitle}</p>
+        )}
 
-          <div style={{ display: "flex", gap: ".5rem", flexWrap: "wrap" }}>
-            <span
-              style={{
-                padding: ".35rem 1rem",
-                border: "1px solid var(--accent)",
-                borderRadius: 4,
-                fontFamily: "'Space Mono', monospace",
-                fontSize: ".55rem",
-                letterSpacing: ".1em",
-                textTransform: "uppercase",
-                color: cta1Style === "primary" ? "#fff" : "var(--accent)",
-                background: cta1Style === "primary" ? "rgba(108,99,255,.2)" : "transparent",
-              }}
-            >
-              {cta1Text}
-            </span>
-            <span
-              style={{
-                padding: ".35rem 1rem",
-                border: "1px solid var(--border)",
-                borderRadius: 4,
-                fontFamily: "'Space Mono', monospace",
-                fontSize: ".55rem",
-                letterSpacing: ".1em",
-                textTransform: "uppercase",
-                color: cta2Style === "primary" ? "#fff" : "var(--text-muted)",
-                background: cta2Style === "primary" ? "rgba(108,99,255,.12)" : "transparent",
-              }}
-            >
-              {cta2Text}
-            </span>
+        {availability && (
+          <p style={{ fontSize: ".7rem", color: "var(--accent2)", marginBottom: ".75rem" }}>{availability}</p>
+        )}
+
+        {ctas.length > 0 && (
+          <div style={{ display: "flex", gap: ".5rem", flexWrap: "wrap", justifyContent: "center", marginBottom: ".9rem" }}>
+            {ctas.map((c, i) => (
+              <span
+                key={i}
+                style={{
+                  padding: ".4rem 1.1rem",
+                  border: `1px solid ${c.style === "primary" ? "var(--accent)" : "var(--border)"}`,
+                  borderRadius: 4,
+                  fontFamily: mono,
+                  fontSize: ".55rem",
+                  letterSpacing: ".1em",
+                  textTransform: "uppercase",
+                  color: c.style === "primary" ? "#fff" : "var(--text-muted)",
+                  background: c.style === "primary" ? "rgba(108,99,255,.2)" : "transparent",
+                }}
+              >
+                {c.text}
+              </span>
+            ))}
           </div>
-        </div>
+        )}
+
+        {meta.length > 0 && (
+          <div style={{ display: "flex", gap: ".4rem 1rem", flexWrap: "wrap", justifyContent: "center", fontFamily: mono, fontSize: ".55rem", letterSpacing: ".08em", textTransform: "uppercase", color: "var(--text-muted)" }}>
+            {meta.map((m) => (
+              <span key={m}>· {m}</span>
+            ))}
+          </div>
+        )}
+
+        {portrait && (
+          <img
+            src={portrait}
+            alt=""
+            style={{ width: 96, height: 96, borderRadius: "50%", objectFit: "cover", border: "2px solid var(--border)", marginTop: "1rem" }}
+          />
+        )}
+
+        {!pre && !name && !role && ctas.length === 0 && (
+          <p style={{ fontSize: ".7rem", color: "var(--text-muted)" }}>The hero is empty. Fill in the fields above.</p>
+        )}
       </div>
 
       <style>{`@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }`}</style>
