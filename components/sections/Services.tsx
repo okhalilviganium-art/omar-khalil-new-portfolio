@@ -9,7 +9,7 @@ export default function Services({ data }: ServicesProps) {
     <section className="section" id="sec-4" aria-label="Services">
       <div className="section-content services-wrap">
         <div className="section-label" id="dyn-svc-label">{data.label}</div>
-        <div className="section-title" id="dyn-svc-title">{data.title}</div>
+        <h2 className="section-title" id="dyn-svc-title">{data.title}</h2>
         {data.cards.length > 0 ? (
           <div className="services-grid" id="dyn-svc-cards">
             {data.cards.map((s, i) => (
@@ -21,7 +21,7 @@ export default function Services({ data }: ServicesProps) {
                     s.icon
                   )}
                 </div>
-                <div className="service-name">{s.name}</div>
+                <h3 className="service-name">{s.name}</h3>
                 <div className="service-desc">{s.desc}</div>
               </div>
             ))}

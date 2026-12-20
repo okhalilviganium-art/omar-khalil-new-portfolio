@@ -1,3 +1,11 @@
+export interface CaseStudyCard {
+  slug: string;
+  title: string;
+  kicker: string;
+  line: string;
+  img: string;
+}
+
 export interface ServiceCard {
   id: string;
   icon: string;
@@ -108,6 +116,10 @@ export interface SiteData {
     role: string;
     subtitle: string;
     status: string;
+    /** One line under the subtitle, e.g. who you are open to work with. */
+    availability: string;
+    /** Short facts shown as a row of chips under the buttons. */
+    meta: string[];
     portrait: string;
     bg: string;
     resumeUrl: string;
@@ -145,9 +157,13 @@ export interface SiteData {
 
   projects: Project[];
 
+  caseStudies: CaseStudyCard[];
+
   stats: {
     label: string;
     title: string;
+    /** HTML allowed: a line of proof under the numbers (live links etc.). */
+    note: string;
     cards: StatCard[];
     bars: SkillBar[];
   };

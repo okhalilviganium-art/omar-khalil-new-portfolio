@@ -15,7 +15,7 @@ export default function Portfolio({ projects }: PortfolioProps) {
     <section className="section" id="sec-2" aria-label="Portfolio">
       <div className="section-content work-wrap">
         <div className="section-label">Portfolio</div>
-        <div className="section-title">Selected Work</div>
+        <h2 className="section-title">Selected Work</h2>
         {displayProjects.length > 0 ? (
           <div className="projects-grid" id="dyn-projects">
             {displayProjects.map((p) => {
@@ -80,7 +80,7 @@ export default function Portfolio({ projects }: PortfolioProps) {
         {displayProjects.length > 0 && (
           <div className="view-all-wrap">
             <Link href="/work" className="btn-outline-glow">
-              View All Selected Works <i className="bi bi-arrow-right" aria-hidden="true" />
+              All work <i className="bi bi-arrow-right" aria-hidden="true" />
             </Link>
           </div>
         )}

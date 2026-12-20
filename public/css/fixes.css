@@ -1,0 +1,304 @@
+/* =========================================================
+   fixes.css: loaded after style.css.
+   Keeps the original look; changes how the homepage lays out
+   so no section can clip its own content, and styles the
+   new pieces (case studies, proof line, header, footer).
+   ========================================================= */
+
+/* ---------- 1. Homepage: normal scrolling ----------
+   style.css pinned every section to the viewport
+   (position: fixed; inset: 0; overflow: hidden) and swapped
+   them with JS. Anything taller than the screen was cut off. */
+/* style.css made <body> the scroll container (html, body { height: 100%;
+   overflow: auto }). Let the window scroll instead, so the logo, sticky
+   header, anchors and "scroll to top" behave. */
+html, body { height: auto; min-height: 100%; overflow: visible; }
+html, body { overflow-x: clip; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.home-flow .section {
+  position: relative;
+  inset: auto;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  pointer-events: auto;
+  overflow: visible;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 6rem 1.25rem 4.5rem;
+  scroll-margin-top: 0;
+}
+.home-flow .section.active { overflow: visible; align-items: center; }
+.home-flow .section .section-content {
+  opacity: 1;
+  transform: none;
+  margin: 0 auto;
+}
+.home-flow { position: relative; }
+.home-flow main { position: relative; z-index: 2; }
+
+/* Logo only at the top of the page, so it never sits on top of a heading */
+.home-flow #topbar { position: absolute; }
+
+/* ---------- 2. Navigation ---------- */
+/* Dots on wide screens only; below 1024px a sticky header takes over. */
+.site-head { display: none; }
+
+@media (max-width: 1024px) {
+  #main-nav { display: none; }
+  .home-flow #topbar { display: none; }
+  .site-head {
+    display: flex;
+    position: sticky;
+    top: 0;
+    z-index: 99;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .8rem 1rem;
+    padding-top: max(.8rem, env(safe-area-inset-top));
+    background: rgba(6, 8, 14, .86);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .home-flow .section { min-height: 0; padding: 3.5rem 1rem 3.5rem; scroll-margin-top: 56px; }
+  .home-flow #sec-0 { min-height: calc(100svh - 56px); }
+}
+.site-head-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.15rem;
+  letter-spacing: .12em;
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.site-head-links { display: flex; align-items: center; gap: .9rem; }
+.site-head-links a {
+  font-family: 'Space Mono', monospace;
+  font-size: .68rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  text-decoration: none;
+  padding: .4rem 0;
+}
+.site-head-links a:hover { color: var(--text); }
+.site-head-links a.site-head-cta {
+  color: #fff;
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: .4rem .8rem;
+}
+
+/* ---------- 3. Headings that used to be divs ---------- */
+h2.section-title, h2.about-title, h3.cs-title, h3.service-name {
+  font-weight: 400;
+  margin-top: 0;
+}
+h2.section-title, h2.about-title { color: var(--text); }
+h3.service-name { font-weight: 600; font-size: var(--font-size-base); }
+
+/* ---------- 4. Hero ---------- */
+.hero-availability {
+  margin: 1rem auto 0;
+  max-width: 34rem;
+  font-size: .95rem;
+  line-height: 1.6;
+  color: var(--text);
+}
+/* The outline button read as disabled next to the filled one */
+.home-cta .btn-outline-glow,
+.contact-channels .btn-outline-glow,
+.sub-cta .btn-outline-glow {
+  color: var(--text);
+  border-color: rgba(255, 255, 255, .28);
+}
+.home-cta .btn-outline-glow:hover,
+.contact-channels .btn-outline-glow:hover,
+.sub-cta .btn-outline-glow:hover { border-color: var(--accent2); }
+
+.hero-meta {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .5rem 1.1rem;
+  margin: 1.6rem auto 0;
+  padding: 0;
+  max-width: 40rem;
+  font-family: 'Space Mono', monospace;
+  font-size: .64rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.hero-meta li { display: inline-flex; align-items: center; gap: .45rem; }
+.hero-meta li::before {
+  content: '';
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--accent2);
+}
+
+/* ---------- 5. About: proof block replaces the percentage bars ---------- */
+.about-desc + .about-desc { margin-top: .9rem; }
+.proof-wrap {
+  margin-top: 3rem;
+  padding-top: 2.25rem;
+  border-top: 1px solid var(--border);
+}
+.proof-stats { max-width: 640px; margin: 0 0 1.25rem; }
+.proof-line {
+  font-size: .85rem;
+  line-height: 1.75;
+  color: var(--text-muted);
+  margin: 0;
+}
+.proof-line a {
+  color: var(--accent2);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(0, 212, 255, .3);
+  overflow-wrap: anywhere;
+}
+.proof-line a:hover { color: #fff; }
+
+/* ---------- 6. Case studies ---------- */
+.cases-wrap { max-width: var(--section-max, 1200px); width: 100%; }
+.cs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.1rem;
+}
+.cs-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, .02);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color .25s, transform .25s;
+}
+.cs-card:hover { border-color: rgba(108, 99, 255, .5); transform: translateY(-3px); color: inherit; }
+.cs-img { aspect-ratio: 16 / 10; overflow: hidden; background: rgba(255,255,255,.03); }
+.cs-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cs-body { display: flex; flex-direction: column; gap: .45rem; padding: 1.1rem 1.15rem 1.25rem; flex: 1; }
+.cs-kicker {
+  font-family: 'Space Mono', monospace;
+  font-size: .6rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--accent2);
+}
+.cs-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.55rem;
+  letter-spacing: .04em;
+  line-height: 1.05;
+  color: var(--text);
+  margin: 0;
+}
+.cs-line { font-size: .86rem; line-height: 1.6; color: var(--text-muted); margin: 0; }
+.cs-more {
+  margin-top: auto;
+  padding-top: .5rem;
+  font-family: 'Space Mono', monospace;
+  font-size: .62rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.cs-note { margin: 1.5rem 0 0; text-align: center; font-size: .85rem; color: var(--text-muted); }
+
+/* ---------- 7. Selected work on phones ----------
+   style.css squeezed this into a 2x2 grid with tiny type and hid
+   every card from the fifth on. Show them all, readably. */
+@media (max-width: 1024px) {
+  #sec-2 .projects-grid .project-card:nth-child(n+5) { display: block; }
+}
+.project-card, .project-card:hover { color: var(--text); }
+@media (max-width: 768px) {
+  #sec-2 .work-wrap { padding: 0; }
+  #sec-2 .section-label { font-size: .6rem; margin-bottom: .6rem; }
+  #sec-2 .section-title { font-size: clamp(1.8rem, 7vw, 2.4rem); margin-bottom: 1.25rem; }
+  #sec-2 .projects-grid { grid-template-columns: 1fr; gap: .75rem; }
+  #sec-2 .project-tag { font-size: .55rem; }
+  #sec-2 .project-name { font-size: 1rem; }
+  #sec-2 .project-link { font-size: .6rem; }
+  #sec-2 .view-all-wrap { margin-top: 1.25rem; }
+  .cs-grid { grid-template-columns: 1fr; }
+  .proof-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ---------- 8. Contact ---------- */
+.contact-email { text-transform: none; overflow-wrap: anywhere; }
+.contact-channels {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .75rem;
+  margin: 0 0 2rem;
+}
+.contact-channels a { display: inline-flex; align-items: center; gap: .5rem; }
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- 9. Footer ---------- */
+.site-foot {
+  position: relative;
+  z-index: 2;
+  padding: 2rem 1rem 3rem;
+  text-align: center;
+  font-family: 'Space Mono', monospace;
+  font-size: .64rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+}
+.site-foot a { color: var(--text-muted); text-decoration: none; }
+.site-foot a:hover { color: var(--text); }
+
+/* ---------- 10. Case study narrative on project pages ---------- */
+.pd-narrative h3 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-weight: 400;
+  font-size: 1.6rem;
+  letter-spacing: .04em;
+  color: var(--text);
+  margin: 2.2rem 0 .8rem;
+}
+.pd-narrative h3:first-child { margin-top: 0; }
+.pd-narrative p { margin: 0 0 .9rem; line-height: 1.75; color: rgba(232, 234, 246, .78); }
+
+/* ---------- 11. Sub pages (freelance, CV) ---------- */
+.sub-page { min-height: 100vh; background: var(--bg-deep); color: var(--text); }
+.sub-page .site-head { display: flex; position: sticky; top: 0; z-index: 99; align-items: center; justify-content: space-between; gap: 1rem; padding: .9rem 1.25rem; background: rgba(6, 8, 14, .86); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); }
+.sub-main { max-width: 1100px; margin: 0 auto; padding: 4rem 1.25rem 5rem; }
+.sub-main h1 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(2.4rem, 6vw, 4rem); letter-spacing: .04em; line-height: 1; margin: .5rem 0 1rem; }
+.sub-lead { max-width: 44rem; font-size: 1rem; line-height: 1.75; color: var(--text-muted); }
+.pkg-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 2rem; }
+.pkg-card { display: flex; flex-direction: column; gap: .6rem; border: 1px solid var(--border); border-radius: 14px; padding: 1.4rem 1.3rem; background: rgba(255, 255, 255, .02); }
+.pkg-card h2 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 1.6rem; letter-spacing: .05em; margin: 0; color: var(--text); }
+.pkg-card p { margin: 0; font-size: .88rem; line-height: 1.6; color: var(--text-muted); }
+.pkg-price { margin-top: auto; padding-top: .8rem; border-top: 1px solid var(--border); font-family: 'Space Mono', monospace; font-size: .85rem; color: var(--text); }
+.pkg-price small { display: block; margin-top: .3rem; font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+.pkg-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+.sub-cta { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2.5rem; }
+.sub-note { margin-top: 1.5rem; font-size: .8rem; color: var(--text-muted); }
+@media (max-width: 900px) {
+  .pkg-grid, .pkg-strip { grid-template-columns: 1fr; }
+}

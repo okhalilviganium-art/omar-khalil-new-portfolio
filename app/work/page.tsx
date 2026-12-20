@@ -6,8 +6,8 @@ import WorkClient from "./WorkClient";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Selected Works — Omar Khalil",
-  description: "A curated collection of branding, motion, web, AI and creative projects by Omar Khalil.",
+  title: "Selected Works",
+  description: "Product design, motion, CGI, graphic and video work by Omar Khalil.",
   openGraph: {
     title: "Selected Works — Omar Khalil",
     description: "A curated collection of branding, motion, web, AI and creative projects.",

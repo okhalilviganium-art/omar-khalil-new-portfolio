@@ -1,14 +1,17 @@
 import { getSettings } from "./site-settings";
-import { getFeaturedProjects } from "./portfolio";
+import { getProjectsFull } from "./portfolio";
 import { getServices } from "./services";
 import { getStatCards, getSkillBars } from "./statistics";
 import { getSocials } from "./social-links";
 import { getMediaByIdsAction } from "@/lib/actions/media";
-import type { SiteData } from "@/types";
+import type { Project, SiteData } from "@/types";
+import { caseStudies, caseStudySlugs } from "@/lib/case-studies";
+import { pendingContentEnabled, pendingSettings, pendingStatCards } from "@/lib/pending-content";
 
 const HOME_KEYS = [
   "topbar_logo", "topbar_status",
   "home_pre", "home_name", "home_role", "home_subtitle", "home_status",
+  "home_availability", "home_meta",
   "hero_image", "hero_bg", "resume_url",
   "hero_image_media_id", "hero_bg_media_id", "resume_url_media_id",
   "hero_cta1_text", "hero_cta1_url", "hero_cta1_style",
@@ -22,7 +25,7 @@ const ABOUT_KEYS = [
   "about_title", "about_description", "about_skills", "about_tools",
 ];
 
-const STATS_KEYS = ["stats_label", "stats_title"];
+const STATS_KEYS = ["stats_label", "stats_title", "stats_note"];
 const SERVICES_KEYS = ["services_label", "services_title"];
 
 const CONTACT_KEYS = [
@@ -48,9 +51,12 @@ export async function loadSiteData(): Promise<SiteData> {
   try {
     console.log("Loading settings...");
     settings = await getSettings(allKeys);
-    console.log("SITE SETTINGS:", settings);
   } catch (e) {
     console.error("getSettings ERROR:", e);
+  }
+
+  if (pendingContentEnabled()) {
+    settings = { ...settings, ...pendingSettings };
   }
 
   const mediaIds = [
@@ -83,7 +89,30 @@ export async function loadSiteData(): Promise<SiteData> {
     return fallback || "";
   };
 
-  const projects = await getFeaturedProjects(6);
+  let allProjects: Project[] = [];
+  try {
+    allProjects = (await getProjectsFull()).filter((p) => p.published);
+  } catch (e) {
+    console.error("Projects ERROR:", e);
+  }
+
+  // Featured grid: case studies get their own section, so they are left out
+  // here. Featured projects come first; the rest of the 6 slots are filled
+  // with the next published projects so the grid never ends on a lone card.
+  const byOrder = (a: Project, b: Project) => a.orderIndex - b.orderIndex;
+  const pool = allProjects.filter((p) => !caseStudySlugs.has(p.slug));
+  const projects = [
+    ...pool.filter((p) => p.featured).sort(byOrder),
+    ...pool.filter((p) => !p.featured).sort(byOrder),
+  ].slice(0, 6);
+
+  const caseStudyCards = caseStudies.map((c) => ({
+    slug: c.slug,
+    title: c.title,
+    kicker: c.kicker,
+    line: c.line,
+    img: allProjects.find((p) => p.slug === c.slug)?.img || "",
+  }));
 
   let serviceCards: SiteData["services"]["cards"] = [];
   let statCards: SiteData["stats"]["cards"] = [];
@@ -99,6 +128,10 @@ export async function loadSiteData(): Promise<SiteData> {
   try {
     statCards = await getStatCards();
     skillBars = await getSkillBars();
+    if (pendingContentEnabled()) {
+      statCards = pendingStatCards;
+      skillBars = [];
+    }
   } catch (e) {
     console.error("Statistics ERROR:", e);
   }
@@ -125,6 +158,10 @@ export async function loadSiteData(): Promise<SiteData> {
       role: settings.home_role || "",
       subtitle: settings.home_subtitle || "",
       status: settings.home_status || "",
+      availability: settings.home_availability || "",
+      meta: settings.home_meta
+        ? settings.home_meta.split("|").map((m) => m.trim()).filter(Boolean)
+        : [],
       portrait: resolve(settings.hero_image, settings.hero_image_media_id, ""),
       bg: resolve(settings.hero_bg, settings.hero_bg_media_id, ""),
       resumeUrl: resolve(settings.resume_url, settings.resume_url_media_id, ""),
@@ -160,9 +197,11 @@ export async function loadSiteData(): Promise<SiteData> {
         : [],
     },
     projects: projects,
+    caseStudies: caseStudyCards,
     stats: {
       label: settings.stats_label || "",
       title: settings.stats_title || "",
+      note: settings.stats_note || "",
       cards: statCards,
       bars: skillBars,
     },

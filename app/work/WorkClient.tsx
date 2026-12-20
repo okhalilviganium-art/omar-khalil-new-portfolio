@@ -4,32 +4,55 @@ import { useState, useMemo } from "react";
 import Link from "next/link";
 import type { Project } from "@/types";
 import ImageWithFallback from "@/components/ui/ImageWithFallback";
+import SiteFooter from "@/components/ui/SiteFooter";
 
 interface Props {
   projects: Project[];
 }
 
+/**
+ * The CMS has many overlapping category names ("Motion Design" and
+ * "Motion Graphics", "Advertising" and "Advertisement"...). Visitors see
+ * six groups instead. A category not listed here still shows under "All".
+ */
+const FILTER_GROUPS: { label: string; match: string[] }[] = [
+  { label: "Product", match: ["product design", "ui/ux", "web design", "web development", "cms", "interactive design", "fintech", "customer experience", "vibe coding"] },
+  { label: "Motion", match: ["motion design", "motion graphics", "gif design", "3d animation", "storytelling"] },
+  { label: "CGI", match: ["cgi", "3d animation", "3d", "3d / cgi"] },
+  { label: "Graphic", match: ["graphic design", "branding", "ai image generation"] },
+  { label: "Social", match: ["social media", "social media design"] },
+  { label: "Video", match: ["video editing", "video production", "commercial", "advertising", "advertisement", "ai content", "ai edit", "creative campaign"] },
+];
+
+function projectGroups(p: Project): Set<string> {
+  const names = (p.categories?.length ? p.categories.map((c) => c.name) : [p.category])
+    .filter(Boolean)
+    .map((n) => n.trim().toLowerCase());
+  const out = new Set<string>();
+  for (const g of FILTER_GROUPS) {
+    if (names.some((n) => g.match.includes(n))) out.add(g.label);
+  }
+  return out;
+}
+
 export default function WorkClient({ projects }: Props) {
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
-  const [selectedYear, setSelectedYear] = useState("");
 
-  const categories = useMemo(() => {
-    const set = new Set<string>();
-    for (const p of projects) {
-      if (p.categories?.length) p.categories.forEach((c) => set.add(c.name));
-      else if (p.category) set.add(p.category);
-    }
-    return Array.from(set).sort();
+  const groupsByProject = useMemo(() => {
+    const m = new Map<string, Set<string>>();
+    for (const p of projects) m.set(p.id, projectGroups(p));
+    return m;
   }, [projects]);
 
-  const years = useMemo(() => {
-    const set = new Set<string>();
-    for (const p of projects) {
-      if (p.year) set.add(p.year);
-    }
-    return Array.from(set).sort().reverse();
-  }, [projects]);
+  // Only offer groups that have at least one project.
+  const categories = useMemo(
+    () =>
+      FILTER_GROUPS.map((g) => g.label).filter((label) =>
+        projects.some((p) => groupsByProject.get(p.id)?.has(label))
+      ),
+    [projects, groupsByProject]
+  );
 
   const filtered = useMemo(() => {
     return projects.filter((p) => {
@@ -37,14 +60,10 @@ export default function WorkClient({ projects }: Props) {
         const q = search.toLowerCase();
         if (!p.title.toLowerCase().includes(q)) return false;
       }
-      if (selectedCategory) {
-        const hasCat = p.categories?.some((c) => c.name === selectedCategory) || p.category === selectedCategory;
-        if (!hasCat) return false;
-      }
-      if (selectedYear && p.year !== selectedYear) return false;
+      if (selectedCategory && !groupsByProject.get(p.id)?.has(selectedCategory)) return false;
       return true;
     });
-  }, [projects, search, selectedCategory, selectedYear]);
+  }, [projects, search, selectedCategory, groupsByProject]);
 
   return (
     <div className="work-page">
@@ -63,7 +82,7 @@ export default function WorkClient({ projects }: Props) {
         <div className="work-hero-inner">
           <h1 className="work-hero-title">Selected Works</h1>
           <p className="work-hero-sub">
-            A curated collection of branding, motion, web, AI and creative projects.
+            Product design, motion, CGI, graphic and video work, {projects.length} projects in all.
           </p>
         </div>
       </header>
@@ -86,6 +105,7 @@ export default function WorkClient({ projects }: Props) {
             <button
               className={`work-filter-btn ${selectedCategory === "" ? "active" : ""}`}
               onClick={() => setSelectedCategory("")}
+              aria-pressed={selectedCategory === ""}
             >
               All
             </button>
@@ -94,25 +114,13 @@ export default function WorkClient({ projects }: Props) {
                 key={cat}
                 className={`work-filter-btn ${selectedCategory === cat ? "active" : ""}`}
                 onClick={() => setSelectedCategory(cat)}
+                aria-pressed={selectedCategory === cat}
               >
                 {cat}
               </button>
             ))}
           </div>
 
-          {years.length > 0 && (
-            <div className="work-filter-group" role="group" aria-label="Filter by year">
-              {years.map((y) => (
-                <button
-                  key={y}
-                  className={`work-filter-btn work-filter-year ${selectedYear === y ? "active" : ""}`}
-                  onClick={() => setSelectedYear(selectedYear === y ? "" : y)}
-                >
-                  {y}
-                </button>
-              ))}
-            </div>
-          )}
         </div>
       </section>
 
@@ -183,6 +191,7 @@ export default function WorkClient({ projects }: Props) {
           <i className="bi bi-arrow-left" /> Back to Home
         </Link>
       </footer>
+      <SiteFooter />
     </div>
   );
 }
