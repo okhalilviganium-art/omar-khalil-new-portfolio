@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath, revalidateTag } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getUser } from "@/lib/supabase/auth";
 import { logActivity } from "./activity";
 import { createVersion, shouldCreateVersion } from "./versions";
 import type { DbSiteSetting } from "@/types/supabase";
@@ -25,7 +25,13 @@ const ALL_KEYS = [
 ];
 
 export async function getSiteSettings(): Promise<Record<string, string>> {
-  const s = await createClient();
+  // Read with the same client the public site uses, so the editors always
+  // open with exactly what is live. (Reading through the signed-in session
+  // could come back empty, and saving an empty editor wipes the live text.)
+  // Only for a signed-in dashboard user.
+  const user = await getUser();
+  if (!user) return {};
+  const s = createAdminClient();
   const { data, error } = await s
     .from("site_settings")
     .select("*")
