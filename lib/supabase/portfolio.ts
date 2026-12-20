@@ -396,9 +396,17 @@ export async function ensureCategory(name: string): Promise<string> {
     .eq("slug", slug)
     .single();
   if (existing) return existing.id;
+  // sort_order has no default in the live database: put new entries last.
+  const { data: last } = await s
+    .from("portfolio_categories")
+    .select("sort_order")
+    .order("sort_order", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const sort_order = ((last as { sort_order?: number } | null)?.sort_order ?? 0) + 1;
   const { data } = await s
     .from("portfolio_categories")
-    .insert({ name, slug })
+    .insert({ name, slug, sort_order })
     .select("id")
     .single();
   return data?.id || "";
@@ -413,9 +421,17 @@ export async function ensureTechTag(name: string): Promise<string> {
     .eq("slug", slug)
     .single();
   if (existing) return existing.id;
+  // sort_order has no default in the live database: put new entries last.
+  const { data: last } = await s
+    .from("portfolio_tech_tags")
+    .select("sort_order")
+    .order("sort_order", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const sort_order = ((last as { sort_order?: number } | null)?.sort_order ?? 0) + 1;
   const { data } = await s
     .from("portfolio_tech_tags")
-    .insert({ name, slug })
+    .insert({ name, slug, sort_order })
     .select("id")
     .single();
   return data?.id || "";

@@ -93,28 +93,40 @@ join (values
 where s.id = o.id;
 
 -- 2d. New projects (created only if they do not exist yet; upload their images in the dashboard)
-insert into projects (title, slug, year, live, status, featured, overlay_name, sort_order)
-select 'Gura', 'gura', '2026', 'https://gura-global.ai', 'published', false, 'Gura',
-       coalesce((select min(sort_order) from projects), 0) - 1
+insert into projects (title, slug, short_description, full_description, description, client, year, role, img, tags, stack, live,
+                      overlay_tag, overlay_name, category, status, featured, sort_order, thumbnail_media_id, cover_image_media_id)
+select 'Gura', 'gura', '', '', '', '', '2026', '', '', '', '', 'https://gura-global.ai',
+       '', 'Gura', '', 'published', false,
+       coalesce((select min(sort_order) from projects), 0) - 1, '', ''
 where not exists (select 1 from projects where slug = 'gura');
 
-insert into portfolio_categories (name, slug) values
-  ('Product Design', 'product-design'),
-  ('UI/UX', 'ui-ux')
-on conflict (slug) do nothing;
+insert into portfolio_categories (name, slug, sort_order)
+select v.name, v.slug, coalesce((select max(sort_order) from portfolio_categories), 0) + v.n
+from (values
+  ('Product Design', 'product-design', 1),
+  ('UI/UX', 'ui-ux', 2)
+) as v(name, slug, n)
+where not exists (select 1 from portfolio_categories x where x.slug = v.slug or lower(x.name) = lower(v.name))
+on conflict do nothing;
 insert into project_categories (project_id, category_id)
-select p.id, c.id from projects p join portfolio_categories c on c.slug in ('product-design', 'ui-ux')
+select p.id, c.id from projects p join portfolio_categories c
+  on c.slug in ('product-design', 'ui-ux') or lower(c.name) in ('product design', 'ui/ux')
 where p.slug = 'gura'
 on conflict do nothing;
 
-insert into portfolio_tech_tags (name, slug) values
-  ('React', 'react'),
-  ('Route-level code splitting', 'route-level-code-splitting'),
-  ('Supabase', 'supabase')
-on conflict (slug) do nothing;
+insert into portfolio_tech_tags (name, slug, sort_order)
+select v.name, v.slug, coalesce((select max(sort_order) from portfolio_tech_tags), 0) + v.n
+from (values
+  ('React', 'react', 1),
+  ('Route-level code splitting', 'route-level-code-splitting', 2),
+  ('Supabase', 'supabase', 3)
+) as v(name, slug, n)
+where not exists (select 1 from portfolio_tech_tags x where x.slug = v.slug or lower(x.name) = lower(v.name))
+on conflict do nothing;
 delete from project_tech_tags where project_id = (select id from projects where slug = 'gura');
 insert into project_tech_tags (project_id, tag_id)
-select p.id, t.id from projects p join portfolio_tech_tags t on t.slug in ('react', 'route-level-code-splitting', 'supabase')
+select p.id, t.id from projects p join portfolio_tech_tags t
+  on t.slug in ('react', 'route-level-code-splitting', 'supabase') or lower(t.name) in ('react', 'route-level code splitting', 'supabase')
 where p.slug = 'gura'
 on conflict do nothing;
 
@@ -191,10 +203,10 @@ delete from project_gallery
 where project_id = (select id from projects where slug = 'viganium-loyalty-wallet')
   and url like '%WhatsApp_Image_2026-07-19_at_3.15.%';
 
-insert into project_gallery (project_id, media_type, media_id, url, caption, sort_order)
+insert into project_gallery (project_id, media_type, media_id, url, caption, thumbnail_url, sort_order)
 select id, 'card', '', 'Sample pass
 1,250 points
-Expires 19 Jul 2029', 'Pass preview, sample data', -1
+Expires 19 Jul 2029', 'Pass preview, sample data', '', -1
 from projects where slug = 'viganium-loyalty-wallet'
   and not exists (
     select 1 from project_gallery g
