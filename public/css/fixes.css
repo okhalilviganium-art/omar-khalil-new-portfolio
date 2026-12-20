@@ -169,13 +169,21 @@ h3.service-name { font-weight: 600; font-size: var(--font-size-base); }
 }
 
 /* ---------- 5. About: proof block replaces the percentage bars ---------- */
+/* Same width and centring as the other sections (style.css let this one
+   stretch across the whole screen, so it sat to the left on wide monitors). */
+.home-flow #sec-1 .section-content { max-width: var(--section-max, 1000px); width: 100%; margin: 0 auto; }
+.home-flow #sec-1 .about-grid { margin: 0 auto; }
+.home-flow #sec-1 .proof-wrap { padding-left: var(--space-4); padding-right: var(--space-4); }
+@media (max-width: 1024px) {
+  .home-flow #sec-1 .proof-wrap { padding-left: 1rem; padding-right: 1rem; }
+}
 .about-desc + .about-desc { margin-top: .9rem; }
 .proof-wrap {
   margin-top: 3rem;
   padding-top: 2.25rem;
   border-top: 1px solid var(--border);
 }
-.proof-stats { max-width: 640px; margin: 0 0 1.25rem; }
+.proof-stats { max-width: none; margin: 0 0 1.25rem; }
 .proof-line {
   font-size: .85rem;
   line-height: 1.75;
